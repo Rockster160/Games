@@ -1,5 +1,8 @@
 #!/Users/rocco/.rbenv/shims/ruby
 
+# TODO!
+# Should not PATCH on startup unless the timestamps have changed.
+
 require "websocket-client-simple"
 require "uri"
 require "json"
@@ -73,7 +76,7 @@ class WatchedDirectory
       },
       { Authorization: "Bearer #{AUTH_TOKEN}", Accept: "application/json" }
     ).then { |res| JSON.parse(res.body, symbolize_names: true) }
-    @files << WatchedFile.new(filepath, json[:id])
+    @files << WatchedFile.new(filepath, json[:id]) unless @files.find { |rfile| rfile.server_id == json[:id] }
   end
 
   def filename_to_filepath(filename)
@@ -87,7 +90,7 @@ class WatchedDirectory
     File.write(filepath, "")
     file = WatchedFile.new(filepath, page_data[:id])
     file.pull
-    @files << file
+    @files << file unless @files.find { |rfile| rfile.server_id == file.server_id }
   end
 
   def check(page_data)
@@ -98,7 +101,7 @@ class WatchedDirectory
     else
       file = WatchedFile.new(filepath, page_data[:id])
       file.check(page_data[:timestamp].to_i)
-      @files << file
+      @files << file unless @files.find { |rfile| rfile.server_id == file.server_id }
     end
   end
 end
@@ -166,8 +169,10 @@ class Syncer
     @files = []
     file_mapping.each do |filepath, server_id|
       if filepath.include?("*")
+        next if @directories.find { |dir| dir.server_match == server_id }
         @directories << WatchedDirectory.new(filepath, server_id)
       else
+        next if @files.find { |file| file.server_id == server_id }
         @files << WatchedFile.new(filepath, server_id)
       end
     end
