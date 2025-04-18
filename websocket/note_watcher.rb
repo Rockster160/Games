@@ -3,6 +3,15 @@
 # TODO!
 # Should not PATCH on startup unless the timestamps have changed.
 
+# Restart:
+# kill $(ps aux | grep note_watcher -i | grep -v grep | awk '{print $2}')
+
+# ruby /Users/rocco/code/games/websocket/note_watcher.rb allow
+# unless ARGV.include?("allow")
+#   sleep 60
+#   exit
+# end
+
 require "websocket-client-simple"
 require "uri"
 require "json"
@@ -51,9 +60,8 @@ class WatchedDirectory
     return unless @pulled # Don't push files until we've checked the server for what it has
 
     Dir[@local_match].each do |filepath|
-      file = @files.find { |f| f.filepath == filepath }
-      file&.check
-      create_server_file(filepath) if file.nil?
+      file = @files.find { |f| f.filepath.parameterize == filepath.parameterize }
+      file.nil? ? create_server_file(filepath) : file.check
     end
   end
 
@@ -95,7 +103,7 @@ class WatchedDirectory
 
   def check(page_data)
     filepath = filename_to_filepath(page_data[:name])
-    existing_local = Dir[@local_match].find { |filename| filename == filepath }
+    existing_local = Dir[@local_match].find { |filename| filename.parameterize == filepath.parameterize }
     if existing_local.nil?
       create_local_file(page_data)
     else
@@ -111,7 +119,7 @@ class WatchedFile
 
   def initialize(filepath, server_id)
     @filepath = filepath
-    @server_id = server_id
+    @server_id = server_id&.to_i
     @current_timestamp = local_timestamp
   end
 
@@ -251,7 +259,7 @@ class Syncer
     def handle(data)
       puts "\e[33m[LOGIT] | #{data[:changes]}\e[0m"
       data[:changes]&.each do |page_data|
-        file = @files.find { |file| file.server_id == page_data[:id] }
+        file = @files.find { |file| file.server_id.to_i == page_data[:id].to_i }
         file&.check(page_data[:timestamp].to_i)
         next unless file.nil?
         @directories.each { |dir|
@@ -276,9 +284,8 @@ Syncer.run(
 )
 
 # ===== Restart =====
-# ps aux | grep websocket
-# Find the pid, `kill` it. Will auto-restart.
-
+# kill $(ps aux | grep note_watcher -i | awk '{print $2}')
+# Will auto restart when the process is ended.
 
 
 # 1. Create a Launch Agent
