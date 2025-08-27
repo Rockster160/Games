@@ -1,6 +1,6 @@
 # TODO: Get rid of FileMatcher in favor of Replacer
 
-# require "/Users/rocco/code/ocs-backend/_scripts/meta/lib/replacer.rb"
+# require "/Users/rocco/code/games/meta/replacer.rb"
 
 # ----- For multiple files file -----
 # require "/Users/rocco/code/games/meta/replacer.rb"

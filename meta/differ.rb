@@ -1,3 +1,9 @@
+# Could potentially use differ gem https://github.com/pvande/differ
+# Differ.diff(file_text_1, file_text_2)
+# * Then need to show the line numbers and such
+
+# require "/Users/rocco/code/games/meta/differ.rb"
+# Differ.compare(str1, str2, only_changes: false)
 class Differ
   class << self
     def compare(str1, str2, only_changes: false)
@@ -11,11 +17,11 @@ class Differ
           i1 = i2
           puts "\e[38;2;180;180;180m #{i2.to_s.rjust(num)} | #{line}\e[0m" unless only_changes
         else
-          line[:add].each do |add_line|
-            puts "\e[38;2;50;150;50m #{(i2+=1).to_s.rjust(num)} |+#{add_line}\e[0m"
-          end
           line[:remove].each do |rem_line|
             puts "\e[38;2;150;50;50m #{(i1+=1).to_s.rjust(num)} |-#{rem_line}\e[0m"
+          end
+          line[:add].each do |add_line|
+            puts "\e[38;2;50;150;50m #{(i2+=1).to_s.rjust(num)} |+#{add_line}\e[0m"
           end
         end
       end

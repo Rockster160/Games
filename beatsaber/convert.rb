@@ -79,7 +79,7 @@ def correct_filename(path, folder)
   if File.directory?(new_filepath)
     pst "File already exists: #{show(new_filepath)}"
     pst "Deleting #{show(folder)}" if File.exist?(old_filepath)
-    system("rm -r #{esc(new_filepath)}") if File.exist?(old_filepath)
+    system("rm -r #{esc(old_filepath)}") if File.exist?(old_filepath)
     return [path, filename]
   end
 
@@ -95,7 +95,7 @@ def transfer(path, folder)
   filepath = [path, folder].join("")
 
   # "/Users/rocco/Downloads/TWENTY\\ TWENTY\\ -\\ Jonas_0_0,\\ minsiii"
-  if system("mv #{esc(filepath)} /Volumes/CustomLevels/#{esc(folder)}")
+  if system("mv #{esc(filepath)} /Volumes/BSLevels/#{esc(folder)}")
     pst("File moved to Windows: #{show(folder)}")
   else
     pst("Failed to move #{show(folder)}", color: :red)
@@ -109,7 +109,7 @@ end
 # --------------------------------------------------------------------------------------------------
 
 if @options.include?("--fix-transferred")
-  bad_files = Dir.glob("/Volumes/CustomLevels/*").select {|f| f.match?(/[\w]{3,6} \((.*?)\)\/?$/)}
+  bad_files = Dir.glob("/Volumes/BSLevels/*").select {|f| f.match?(/[\w]{3,6} \((.*?)\)\/?$/)}
   bad_files.each do |bad_file|
     filename = bad_file.match(/^.*?\/(.*?)$/).to_a[1]
     new_filename = filename.match(/^[\w]{3,6} \((.*?)\)\/?$/).to_a[1]
@@ -136,11 +136,11 @@ if ARGV.empty?
   exit
 end
 
-if !Dir.exist?("/Volumes/CustomLevels") || @options.include?("--skip-transfer")
+if !Dir.exist?("/Volumes/BSLevels") || @options.include?("--skip-transfer")
   puts "\e[31m[ERROR] -- Windows drive not mounted\e[0m"
   puts "\e[90m → include --skip-transfer to bypass\e[0m"
   puts "\e[90m → Finder → Locations → Network → zoropc → Connect As → Registered User → username:\"owner\" password: Z!\e[0m"
-  puts "\e[90m → [NOTE!] After connecting, be sure to double-click/open the CustomLevels file to complete the connection.\e[0m"
+  puts "\e[90m → [NOTE!] After connecting, be sure to double-click/open the BSLevels file to complete the connection.\e[0m"
   exit
 end
 

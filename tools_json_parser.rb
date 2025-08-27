@@ -109,7 +109,7 @@ class ToolsJsonParser
           dent + pretty_object(v, indent_level+1)
         }.join("#{color(:white)},#{nl}") + "#{nl}#{outdent}#{color(:white)}]"
       when String
-        color(:pine_green, obj.to_json)
+        color(:pine_green, JSON.generate(obj))
       when Symbol
         color(:aqua, ":#{obj.to_s.gsub("\"", "\\\"")}")
       when Numeric

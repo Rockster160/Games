@@ -7,6 +7,6 @@ class ErrorShowingFormatter
   end
 
   def example_failed(notification)
-    @output << RSpec::Core::Formatters::ConsoleCodes.wrap(" #{notification.example.location.gsub(/^\.\//, "")} ", :failure)
+    @output << RSpec::Core::Formatters::ConsoleCodes.wrap(" \a#{notification.example.location.gsub(/^\.\//, "")} ", :failure)
   end
 end

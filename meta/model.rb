@@ -16,9 +16,13 @@ def to_singular(word)
   end
 end
 
+def to_snake_case(word)
+  word.to_s.gsub(/([a-z\d])([A-Z])/, '\1_\2').gsub(/([A-Z])([A-Z][a-z])/, '\1_\2').downcase
+end
+
 class Model
   @all_models = []
-  attr_accessor :name
+  attr_accessor :name, :namespace
 
   def self.all_models
     @all_models
@@ -33,7 +37,8 @@ class Model
   end
 
   def initialize(name)
-    @name = to_singular(name.to_s.split("_").map { |word| word.sub(/^./) { |char| char.upcase } }.join)
+    name, @namespace = name.to_s.split(/(?:\/|::)/, 2).reverse.map(&:presence)
+    @name = to_singular(name.split("_").map { |word| word.sub(/^./) { |char| char.upcase } }.join)
 
     Model.all_models << self
   end
@@ -55,12 +60,24 @@ class Model
     @name
   end
 
+  def path
+    @path ||= [@namespace.presence && to_snake_case(@namespace), snake].compact.join("/")
+  end
+
+  def plural_path
+    @plural_path ||= to_plural(path)
+  end
+
+  def namespaced
+    @namespaced ||= [@namespace, pascal].compact.join("::")
+  end
+
   def plural_pascal
     @plural_pascal ||= to_plural(@name)
   end
 
   def snake
-    @snake ||= @name.to_s.gsub(/([a-z\d])([A-Z])/, '\1_\2').gsub(/([A-Z])([A-Z][a-z])/, '\1_\2').downcase
+    @snake ||= to_snake_case(@name)
   end
 
   def plural_snake

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Canvas 3D Rubik&apos;s Cube</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #333;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="cubeCanvas"></canvas>
+    <script>
+      const canvas = document.getElementById("cubeCanvas")
+      const ctx = canvas.getContext("2d")
+      canvas.width = window.innerWidth
+      canvas.height = window.innerHeight
+
+      const cubeSize = 40
+      const half = cubeSize / 2
+      const cubelets = []
+      let cubeRotationX = -30
+      let cubeRotationY = -30
+
+      // Build cube model with coordinates and face colors
+      for (let x = -1; x <= 1; x++) {
+        for (let y = -1; y <= 1; y++) {
+          for (let z = -1; z <= 1; z++) {
+            cubelets.push({
+              x,
+              y,
+              z,
+              colors: {
+                F: z === 1 ? "green" : null,
+                B: z === -1 ? "blue" : null,
+                R: x === 1 ? "red" : null,
+                L: x === -1 ? "orange" : null,
+                U: y === 1 ? "white" : null,
+                D: y === -1 ? "yellow" : null
+              }
+            })
+          }
+        }
+      }
+
+      // Vector arithmetic helpers
+      const add = (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z })
+      const mul = (v, s) => ({ x: v.x * s, y: v.y * s, z: v.z * s })
+
+      // Rotate a point by given X and Y angles (in degrees)
+      function rotatePoint(p, angleX, angleY) {
+        const radX = (angleX * Math.PI) / 180
+        const radY = (angleY * Math.PI) / 180
+        const y = p.y * Math.cos(radX) - p.z * Math.sin(radX)
+        const z = p.y * Math.sin(radX) + p.z * Math.cos(radX)
+        const x = p.x
+        return {
+          x: x * Math.cos(radY) + z * Math.sin(radY),
+          y: y,
+          z: -x * Math.sin(radY) + z * Math.cos(radY)
+        }
+      }
+      const rotateGlobal = p => rotatePoint(p, cubeRotationX, cubeRotationY)
+
+      // Perspective projection (shift z to keep cube in front of camera)
+      const d = 400
+      function project(p) {
+        const factor = d / p.z
+        return {
+          x: p.x * factor + canvas.width / 2,
+          y: -p.y * factor + canvas.height / 2
+        }
+      }
+
+      // Define face geometry (offset, and two axes) for each face
+      const facesDef = {
+        F: { offset: { x: 0, y: 0, z: half }, u: { x: half, y: 0, z: 0 }, v: { x: 0, y: -half, z: 0 } },
+        B: { offset: { x: 0, y: 0, z: -half }, u: { x: -half, y: 0, z: 0 }, v: { x: 0, y: -half, z: 0 } },
+        R: { offset: { x: half, y: 0, z: 0 }, u: { x: 0, y: 0, z: -half }, v: { x: 0, y: half, z: 0 } },
+        L: { offset: { x: -half, y: 0, z: 0 }, u: { x: 0, y: 0, z: half }, v: { x: 0, y: half, z: 0 } },
+        U: { offset: { x: 0, y: -half, z: 0 }, u: { x: half, y: 0, z: 0 }, v: { x: 0, y: 0, z: half } },
+        D: { offset: { x: 0, y: half, z: 0 }, u: { x: half, y: 0, z: 0 }, v: { x: 0, y: 0, z: -half } }
+      }
+
+      // Draw the cube by projecting each face and sorting by depth
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
+        const polygons = []
+        cubelets.forEach(cubelet => {
+          const center = { x: cubelet.x * cubeSize, y: -cubelet.y * cubeSize, z: cubelet.z * cubeSize }
+          const rotatedCenter = rotateGlobal(center)
+          const finalCenter = { ...rotatedCenter, z: rotatedCenter.z + 300 }
+          for (const face in cubelet.colors) {
+            if (!cubelet.colors[face]) continue
+            const def = facesDef[face]
+            const rotatedOffset = rotateGlobal(def.offset)
+            const rotatedU = rotateGlobal(mul(def.u, 1))
+            const rotatedV = rotateGlobal(mul(def.v, 1))
+            const faceCenter = add(finalCenter, rotatedOffset)
+            const corners = [
+              add(faceCenter, add(mul(rotatedU, -1), mul(rotatedV, -1))),
+              add(faceCenter, add(rotatedU, mul(rotatedV, -1))),
+              add(faceCenter, add(rotatedU, rotatedV)),
+              add(faceCenter, add(mul(rotatedU, -1), rotatedV))
+            ]
+            const projCorners = corners.map(p => project(p))
+            const avgZ = corners.reduce((sum, p) => sum + p.z, 0) / corners.length
+            polygons.push({ points: projCorners, color: cubelet.colors[face], depth: avgZ })
+          }
+        })
+        polygons.sort((a, b) => b.depth - a.depth)
+        polygons.forEach(poly => {
+          ctx.beginPath()
+          ctx.moveTo(poly.points[0].x, poly.points[0].y)
+          for (let i = 1; i < poly.points.length; i++) {
+            ctx.lineTo(poly.points[i].x, poly.points[i].y)
+          }
+          ctx.closePath()
+          ctx.fillStyle = poly.color
+          ctx.fill()
+          ctx.strokeStyle = "#000"
+          ctx.stroke()
+        })
+      }
+      draw()
+
+      // Drag-to-rotate controls for the cube
+      let dragging = false, lastX, lastY
+      canvas.addEventListener("mousedown", e => {
+        dragging = true
+        lastX = e.clientX
+        lastY = e.clientY
+      })
+      canvas.addEventListener("mousemove", e => {
+        if (!dragging) return
+        const dx = e.clientX - lastX
+        const dy = e.clientY - lastY
+        cubeRotationY += dx * 0.5
+        cubeRotationX += dy * 0.5
+        lastX = e.clientX
+        lastY = e.clientY
+        draw()
+      })
+      canvas.addEventListener("mouseup", () => (dragging = false))
+      canvas.addEventListener("mouseleave", () => (dragging = false))
+
+      // Helpers to rotate a 2D pair by ±90°
+      const rotateCW = (a, b) => [b, -a]
+      const rotateCCW = (a, b) => [-b, a]
+
+      // Rotate a face and update the cube model
+      function rotateFace(face, clockwise = true) {
+        let condition, updateCoord, updateColors
+        if (face === "F") {
+          condition = c => c.z === 1
+          updateCoord = c => {
+            const [newX, newY] = clockwise ? rotateCW(c.x, c.y) : rotateCCW(c.x, c.y)
+            c.x = newX
+            c.y = newY
+          }
+          updateColors = colors => {
+            const temp = colors.U
+            if (clockwise) {
+              colors.U = colors.L
+              colors.L = colors.D
+              colors.D = colors.R
+              colors.R = temp
+            } else {
+              colors.U = colors.R
+              colors.R = colors.D
+              colors.D = colors.L
+              colors.L = temp
+            }
+          }
+        } else if (face === "B") {
+          condition = c => c.z === -1
+          updateCoord = c => {
+            const [newX, newY] = clockwise ? rotateCCW(c.x, c.y) : rotateCW(c.x, c.y)
+            c.x = newX
+            c.y = newY
+          }
+          updateColors = colors => {
+            const temp = colors.U
+            if (clockwise) {
+              colors.U = colors.R
+              colors.R = colors.D
+              colors.D = colors.L
+              colors.L = temp
+            } else {
+              colors.U = colors.L
+              colors.L = colors.D
+              colors.D = colors.R
+              colors.R = temp
+            }
+          }
+        } else if (face === "U") {
+          condition = c => c.y === 1
+          updateCoord = c => {
+            const [newX, newZ] = clockwise ? rotateCCW(c.x, c.z) : rotateCW(c.x, c.z)
+            c.x = newX
+            c.z = newZ
+          }
+          updateColors = colors => {
+            const temp = colors.F
+            if (clockwise) {
+              colors.F = colors.L
+              colors.L = colors.B
+              colors.B = colors.R
+              colors.R = temp
+            } else {
+              colors.F = colors.R
+              colors.R = colors.B
+              colors.B = colors.L
+              colors.L = temp
+            }
+          }
+        } else if (face === "D") {
+          condition = c => c.y === -1
+          updateCoord = c => {
+            const [newX, newZ] = clockwise ? rotateCW(c.x, c.z) : rotateCCW(c.x, c.z)
+            c.x = newX
+            c.z = newZ
+          }
+          updateColors = colors => {
+            const temp = colors.F
+            if (clockwise) {
+              colors.F = colors.R
+              colors.R = colors.B
+              colors.B = colors.L
+              colors.L = temp
+            } else {
+              colors.F = colors.L
+              colors.L = colors.B
+              colors.B = colors.R
+              colors.R = temp
+            }
+          }
+        } else if (face === "R") {
+          condition = c => c.x === 1
+          updateCoord = c => {
+            const [newY, newZ] = clockwise ? rotateCW(c.y, c.z) : rotateCCW(c.y, c.z)
+            c.y = newY
+            c.z = newZ
+          }
+          updateColors = colors => {
+            const temp = colors.U
+            if (clockwise) {
+              colors.U = colors.F
+              colors.F = colors.D
+              colors.D = colors.B
+              colors.B = temp
+            } else {
+              colors.U = colors.B
+              colors.B = colors.D
+              colors.D = colors.F
+              colors.F = temp
+            }
+          }
+        } else if (face === "L") {
+          condition = c => c.x === -1
+          updateCoord = c => {
+            const [newY, newZ] = clockwise ? rotateCCW(c.y, c.z) : rotateCW(c.y, c.z)
+            c.y = newY
+            c.z = newZ
+          }
+          updateColors = colors => {
+            const temp = colors.U
+            if (clockwise) {
+              colors.U = colors.B
+              colors.B = colors.D
+              colors.D = colors.F
+              colors.F = temp
+            } else {
+              colors.U = colors.F
+              colors.F = colors.D
+              colors.D = colors.B
+              colors.B = temp
+            }
+          }
+        }
+        cubelets.forEach(c => {
+          if (condition(c)) {
+            updateCoord(c)
+            updateColors(c.colors)
+          }
+        })
+        draw()
+      }
+
+      // Listen for keyboard events to rotate faces and log state
+      window.addEventListener("keydown", e => {
+        const key = e.key.toUpperCase()
+        if ("FBRLDU".includes(key)) {
+          rotateFace(key, !e.shiftKey)
+        } else if (key === "S") {
+          shuffle(50)
+        } else if (key === "C") {
+          console.log(getCubeState())
+        }
+      })
+
+      // Return cube state as face matrices
+      function getCubeState() {
+        const state = { F: [], B: [], U: [], D: [], R: [], L: [] }
+        state.F = faceState(c => c.z === 1, (a, b) => b.y - a.y || a.x - b.x, "F")
+        state.B = faceState(c => c.z === -1, (a, b) => b.y - a.y || b.x - a.x, "B")
+        state.U = faceState(c => c.y === 1, (a, b) => a.z - b.z || a.x - b.x, "U")
+        state.D = faceState(c => c.y === -1, (a, b) => b.z - a.z || a.x - b.x, "D")
+        state.R = faceState(c => c.x === 1, (a, b) => b.y - a.y || b.z - a.z, "R")
+        state.L = faceState(c => c.x === -1, (a, b) => b.y - a.y || a.z - b.z, "L")
+        return state
+      }
+      function faceState(cond, sortFn, face) {
+        const faceCubelets = cubelets.filter(cond).sort(sortFn)
+        const matrix = [[], [], []]
+        faceCubelets.forEach((c, i) => {
+          matrix[Math.floor(i / 3)].push(c.colors[face])
+        })
+        return matrix
+      }
+
+      function shuffle(n, t=10) {
+        setTimeout(() => {
+          const face = "FBRLDU"[Math.floor(Math.random() * 6)]
+          const clockwise = Math.random() < 0.5
+          rotateFace(face, clockwise)
+          if (--n > 0) {
+            shuffle(n, t)
+          }
+        }, t)
+      }
+
+      window.getCubeState = getCubeState
+    </script>
+  </body>
+</html>

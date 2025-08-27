@@ -49,6 +49,7 @@ class Message
 
   def self.from_file(*filenames)
     filenames.each do |filename|
+      puts "\e[33mReading #{filename}\e[0m"
       raw = File.read(filename)
       split = raw.split(/\n{2,}/)
       total_count = split.length

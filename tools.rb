@@ -117,7 +117,7 @@ class Tools
       def branches(hash=nil)
         hash ||= self
         return hash unless hash.is_a?(Hash) || hash.is_a?(Array)
-        return hash if hash.is_a?(Hash) && hash.none? { |k, v| v.is_a?(Hash) }
+        return hash if hash.is_a?(Hash) && hash.none? { |k, v| v.is_a?(Hash) || v.is_a?(Array) }
 
         # Hash with hashes
         if hash.is_a?(Array)
@@ -175,13 +175,21 @@ class Tools
     end
 
     # Measure how long a block of code takes
-    def measure_block(&block)
+    def measure_block(output=true, &block)
       t = Time.now.to_f
       yield
-      duration(t - Time.now.to_f)
+      diff = Time.now.to_f - t
+      diff.tap { puts duration(diff) if output }
     end
     def measure_x_blocks(count=10000, &block)
-      count.times.map { measure_block(&block) }.sum / count.to_f
+      (count.times.map { measure_block(false, &block) }.sum / count.to_f).tap { |avg|
+        puts "AVG (#{count}): #{duration(avg)}"
+      }
+    end
+    def timeit(msg, &block)
+      print "\r\e[90m ◷ #{msg}...\e[0m"
+      t = Time.now.to_f
+      yield.tap { puts "\r\e[32m ✓ #{msg}: #{duration(Time.now.to_f - t)}\e[0m" }
     end
 
     # Output array as a table
@@ -208,8 +216,9 @@ class Tools
     end
 
     def duration(seconds, sig_figs=5)
-      seconds = seconds.to_i.abs
-      return "<1s" if seconds <= 1
+      seconds = seconds.to_f.abs
+      return "#{(seconds*1000).round}ms" if seconds <= 1
+      seconds = seconds.round
 
       time_lengths = {
         s: 1,
@@ -258,6 +267,36 @@ class Tools
     def progress_bar(count, enumerator, &block)
       require "/Users/rocco/code/games/progress_bar.rb"
       ProgressBar.track(count, enumerator, &block)
+    end
+
+    def summarize_numbers(numbers)
+      nums = numbers.compact.sort
+      return {} if nums.empty?
+
+      count = nums.size
+      sum = nums.sum.to_f
+      mean = sum / count
+      median = count.odd? ? nums[count / 2] : (nums[count / 2 - 1] + nums[count / 2]) / 2.0
+
+      freq = nums.tally
+      max_freq = freq.values.max
+      mode = freq.select { |_, v| v == max_freq }.keys
+
+      variance = nums.map { |n| (n - mean) ** 2 }.sum / count
+      stddev = Math.sqrt(variance)
+
+      {
+        count: count,
+        min: nums.first,
+        max: nums.last,
+        range: nums.last - nums.first,
+        sum: sum,
+        mean: mean,
+        median: median,
+        mode: mode.size == 1 ? mode.first : mode,
+        variance: variance,
+        standard_deviation: stddev
+      }
     end
   end
 end

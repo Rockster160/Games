@@ -36,7 +36,7 @@ end
 def pluralize(str)
   if str.end_with?("y")
     str[0..-2] + "ies"
-  elsif str.end_with?("s")
+  elsif str.end_with?("s") || str.end_with?("x")
     str + "es"
   else
     str + "s"
@@ -71,6 +71,9 @@ def refactor_file(filepath, from_snake, to_snake, style=:replace)
     FileUtils.mkdir_p(File.dirname(new_filepath)) # Create the new directory for the new file
     File.rename(filepath, new_filepath) # Move/rename the file/path to the new filepath
     # TODO: Clean up / delete the empty directories!
+  elsif style == :inline # inline-mode
+    # Will output the refactored text to the console.
+    puts refactored
   elsif filepath != new_filepath # copy-mode, different files
     # Simply create a new file with the new content.
     # New content might match the old content if there were no changes to make inside.
@@ -147,7 +150,9 @@ def refactor(path, from_snake, to_snake, style=:replace)
 
   if style == :inline
     inline_text = refactor_text(path, from_snake, to_snake)
-    if __FILE__ == $0
+    if !path.include?(" ") && Dir.glob(path).length > 0
+      return refactor_file(path, from_snake, to_snake, style)
+    elsif __FILE__ == $0
       puts "\e[36m#{inline_text}\e[0m"
       return
     else
@@ -162,7 +167,7 @@ end
 
 if __FILE__ == $0
   style = ARGV[0].to_s.downcase.to_sym
-  if ARGV.length != 4 && ARGV.length != 3
+  if ARGV.length < 3
     puts "Usage: `refactor replace|copy|inline <from_value> <to_value> <path|content>`"
     exit 1
   elsif ![:replace, :copy, :inline].include?(style)
@@ -176,7 +181,10 @@ if __FILE__ == $0
 
   from_value = ARGV[1]
   to_value = ARGV[2]
-  path = ARGV[3] || "."
+  paths = ARGV[3..]
+  paths << "." if paths.empty?
 
-  refactor(path, to_snake_case(from_value), to_snake_case(to_value), style)
+  paths.each do |path|
+    refactor(path, to_snake_case(from_value), to_snake_case(to_value), style)
+  end
 end

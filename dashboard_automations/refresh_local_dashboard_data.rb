@@ -2,6 +2,9 @@
 Encoding.default_external = Encoding::UTF_8
 Encoding.default_internal = Encoding::UTF_8
 
+# TODO!
+#
+
 # Because this is run from ~/Applications, it doesn't source the env vars correctly
 raw_env = `env -i sh -c 'set -a; source /Users/rocco/.zshenv && ruby -e "p ENV"'`
 new_env_hash = eval(raw_env)

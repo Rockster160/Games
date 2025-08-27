@@ -1,12 +1,13 @@
 /*test.*
 /*hide.*
 *.tmp.*
-*.log
+**/*.log
 Saves/
 google_sheets/
 textual/
 awesome_print-1.9.2/
 car/
+animalese/
 
 **/*.log
 *.env

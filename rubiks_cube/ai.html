@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>3D Rubik's Cube</title>
+    <style>
+      body {
+        margin: 0;
+        background: #333;
+        overflow: hidden;
+      }
+      #scene {
+        width: 100vw;
+        height: 100vh;
+        perspective: 800px;
+      }
+      .cube {
+        position: relative;
+        width: 180px;
+        height: 180px;
+        transform-style: preserve-3d;
+        margin: auto;
+        top: 50%;
+        transform: translateY(-50%) rotateX(-30deg) rotateY(-30deg);
+        transition: transform 0.3s;
+      }
+      .cubelet {
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        transform-style: preserve-3d;
+        transition: transform 0.5s;
+      }
+      .face {
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        border: 1px solid #000;
+        backface-visibility: hidden;
+      }
+      .face-F {
+        background: green;
+        transform: translateZ(30px);
+      }
+      .face-B {
+        background: blue;
+        transform: rotateY(180deg) translateZ(30px);
+      }
+      .face-R {
+        background: red;
+        transform: rotateY(90deg) translateZ(30px);
+      }
+      .face-L {
+        background: orange;
+        transform: rotateY(-90deg) translateZ(30px);
+      }
+      .face-U {
+        background: white;
+        transform: rotateX(-90deg) translateZ(30px);
+      }
+      .face-D {
+        background: yellow;
+        transform: rotateX(90deg) translateZ(30px);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="scene">
+      <div class="cube" id="cube"></div>
+    </div>
+    <script>
+      (function () {
+        const cubeSize = 60
+        const offset = cubeSize
+        const cubeEl = document.getElementById("cube")
+        let cubeRotationX = -30
+        let cubeRotationY = -30
+        const cubelets = [] // holds cubelet model objects
+
+        // Build cube model and DOM elements for each cubelet
+        for (let x = -1; x <= 1; x++) {
+          for (let y = -1; y <= 1; y++) {
+            for (let z = -1; z <= 1; z++) {
+              const cubelet = {
+                x: x,
+                y: y,
+                z: z,
+                colors: {
+                  F: (z === 1) ? "green" : null,
+                  B: (z === -1) ? "blue" : null,
+                  R: (x === 1) ? "red" : null,
+                  L: (x === -1) ? "orange" : null,
+                  U: (y === 1) ? "white" : null,
+                  D: (y === -1) ? "yellow" : null
+                },
+                el: null
+              }
+              cubelet.el = createCubeletElement(cubelet)
+              cubeEl.appendChild(cubelet.el)
+              cubelets.push(cubelet)
+            }
+          }
+        }
+
+        // Create a cubelet element with its faces
+        function createCubeletElement (cubelet) {
+          const el = document.createElement("div")
+          el.className = "cubelet"
+          setCubeletTransform(cubelet, el)
+          ["F", "B", "R", "L", "U", "D"].forEach(face => {
+            if (cubelet.colors[face]) {
+              const faceEl = document.createElement("div")
+              faceEl.className = "face face-" + face
+              el.appendChild(faceEl)
+            }
+          })
+          return el
+        }
+
+        // Position a cubelet element based on its model coordinates
+        function setCubeletTransform (cubelet, el) {
+          const tx = cubelet.x * offset
+          const ty = -cubelet.y * offset
+          const tz = cubelet.z * offset
+          el.style.transform =
+            "translate3d(" + tx + "px, " + ty + "px, " + tz + "px)"
+        }
+
+        // Enable drag-to-rotate for the entire cube
+        let isDragging = false, startX, startY
+        document.getElementById("scene").addEventListener("mousedown", e => {
+          isDragging = true
+          startX = e.clientX
+          startY = e.clientY
+        })
+        document.addEventListener("mousemove", e => {
+          if (!isDragging) return
+          const dx = e.clientX - startX
+          const dy = e.clientY - startY
+          cubeRotationY += dx * 0.5
+          cubeRotationX -= dy * 0.5
+          cubeEl.style.transform =
+            "translateY(-50%) rotateX(" +
+            cubeRotationX +
+            "deg) rotateY(" +
+            cubeRotationY +
+            "deg)"
+          startX = e.clientX
+          startY = e.clientY
+        })
+        document.addEventListener("mouseup", () => {
+          isDragging = false
+        })
+
+        // Helpers to rotate a 2D pair by ±90°
+        function rotateCW (a, b) { return [b, -a] }
+        function rotateCCW (a, b) { return [-b, a] }
+
+        // Rotate a face (F, B, U, D, R, L) and update model and DOM
+        function rotateFace (face, clockwise = true) {
+          let condition, updateCoord, updateColors
+          if (face === "F") {
+            condition = c => c.z === 1
+            updateCoord = c => {
+              let [newX, newY] = clockwise
+                ? rotateCW(c.x, c.y)
+                : rotateCCW(c.x, c.y)
+              c.x = newX
+              c.y = newY
+            }
+            updateColors = colors => {
+              const temp = colors.U
+              if (clockwise) {
+                colors.U = colors.L
+                colors.L = colors.D
+                colors.D = colors.R
+                colors.R = temp
+              }
+              else {
+                colors.U = colors.R
+                colors.R = colors.D
+                colors.D = colors.L
+                colors.L = temp
+              }
+            }
+          }
+          else if (face === "B") {
+            condition = c => c.z === -1
+            updateCoord = c => {
+              let [newX, newY] = clockwise
+                ? rotateCCW(c.x, c.y)
+                : rotateCW(c.x, c.y)
+              c.x = newX
+              c.y = newY
+            }
+            updateColors = colors => {
+              const temp = colors.U
+              if (clockwise) {
+                colors.U = colors.R
+                colors.R = colors.D
+                colors.D = colors.L
+                colors.L = temp
+              }
+              else {
+                colors.U = colors.L
+                colors.L = colors.D
+                colors.D = colors.R
+                colors.R = temp
+              }
+            }
+          }
+          else if (face === "U") {
+            condition = c => c.y === 1
+            updateCoord = c => {
+              let [newX, newZ] = clockwise
+                ? rotateCCW(c.x, c.z)
+                : rotateCW(c.x, c.z)
+              c.x = newX
+              c.z = newZ
+            }
+            updateColors = colors => {
+              const temp = colors.F
+              if (clockwise) {
+                colors.F = colors.L
+                colors.L = colors.B
+                colors.B = colors.R
+                colors.R = temp
+              }
+              else {
+                colors.F = colors.R
+                colors.R = colors.B
+                colors.B = colors.L
+                colors.L = temp
+              }
+            }
+          }
+          else if (face === "D") {
+            condition = c => c.y === -1
+            updateCoord = c => {
+              let [newX, newZ] = clockwise
+                ? rotateCW(c.x, c.z)
+                : rotateCCW(c.x, c.z)
+              c.x = newX
+              c.z = newZ
+            }
+            updateColors = colors => {
+              const temp = colors.F
+              if (clockwise) {
+                colors.F = colors.R
+                colors.R = colors.B
+                colors.B = colors.L
+                colors.L = temp
+              }
+              else {
+                colors.F = colors.L
+                colors.L = colors.B
+                colors.B = colors.R
+                colors.R = temp
+              }
+            }
+          }
+          else if (face === "R") {
+            condition = c => c.x === 1
+            updateCoord = c => {
+              let [newY, newZ] = clockwise
+                ? rotateCW(c.y, c.z)
+                : rotateCCW(c.y, c.z)
+              c.y = newY
+              c.z = newZ
+            }
+            updateColors = colors => {
+              const temp = colors.U
+              if (clockwise) {
+                colors.U = colors.F
+                colors.F = colors.D
+                colors.D = colors.B
+                colors.B = temp
+              }
+              else {
+                colors.U = colors.B
+                colors.B = colors.D
+                colors.D = colors.F
+                colors.F = temp
+              }
+            }
+          }
+          else if (face === "L") {
+            condition = c => c.x === -1
+            updateCoord = c => {
+              let [newY, newZ] = clockwise
+                ? rotateCCW(c.y, c.z)
+                : rotateCW(c.y, c.z)
+              c.y = newY
+              c.z = newZ
+            }
+            updateColors = colors => {
+              const temp = colors.U
+              if (clockwise) {
+                colors.U = colors.B
+                colors.B = colors.D
+                colors.D = colors.F
+                colors.F = temp
+              }
+              else {
+                colors.U = colors.F
+                colors.F = colors.D
+                colors.D = colors.B
+                colors.B = temp
+              }
+            }
+          }
+          cubelets.forEach(c => {
+            if (condition(c)) {
+              updateCoord(c)
+              updateColors(c.colors)
+              setCubeletTransform(c, c.el)
+              Array.from(c.el.children).forEach(faceEl => {
+                const cls = faceEl.className
+                if (cls.includes("face-F"))
+                  faceEl.style.background = c.colors.F || "#000"
+                else if (cls.includes("face-B"))
+                  faceEl.style.background = c.colors.B || "#000"
+                else if (cls.includes("face-U"))
+                  faceEl.style.background = c.colors.U || "#000"
+                else if (cls.includes("face-D"))
+                  faceEl.style.background = c.colors.D || "#000"
+                else if (cls.includes("face-R"))
+                  faceEl.style.background = c.colors.R || "#000"
+                else if (cls.includes("face-L"))
+                  faceEl.style.background = c.colors.L || "#000"
+              })
+            }
+          })
+        }
+
+        // Listen for keyboard events for face rotations
+        document.addEventListener("keydown", e => {
+          const key = e.key.toUpperCase()
+          if ("FBRLDU".includes(key))
+            rotateFace(key, !e.shiftKey)
+          if (key === "S")
+            console.log(getState())
+        })
+
+        // Return cube state as face matrices
+        function getState () {
+          const state = { F: [], B: [], U: [], D: [], R: [], L: [] }
+          state.F = faceState(c => c.z === 1, (a, b) =>
+            b.y - a.y || a.x - b.x, "F")
+          state.B = faceState(c => c.z === -1, (a, b) =>
+            b.y - a.y || b.x - a.x, "B")
+          state.U = faceState(c => c.y === 1, (a, b) =>
+            a.z - b.z || a.x - b.x, "U")
+          state.D = faceState(c => c.y === -1, (a, b) =>
+            b.z - a.z || a.x - b.x, "D")
+          state.R = faceState(c => c.x === 1, (a, b) =>
+            b.y - a.y || b.z - a.z, "R")
+          state.L = faceState(c => c.x === -1, (a, b) =>
+            b.y - a.y || a.z - b.z, "L")
+          return state
+        }
+
+        // Helper to build a face matrix from cubelets
+        function faceState (cond, sortFn, face) {
+          const faceCubelets = cubelets.filter(cond).sort(sortFn)
+          const matrix = [[], [], []]
+          faceCubelets.forEach((c, i) => {
+            matrix[Math.floor(i / 3)].push(c.colors[face])
+          })
+          return matrix
+        }
+
+        // Expose state function globally
+        window.getCubeState = getState
+      })()
+    </script>
+  </body>
+</html>
