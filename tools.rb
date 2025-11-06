@@ -60,10 +60,10 @@ class Tools
     end
 
     # Terminal output of the color
-    def pigment(val)
-      r, g, b = hex_to_rgb(val)
-      contrast = val[1..6].to_i(16) > 0xffffff / 2 ? "30" : "97"
-      "\e[48;2;#{r};#{g};#{b}m\e[#{contrast}m#{val}\e[0m"
+    def pigment(hex, str=nil)
+      r, g, b = hex_to_rgb(hex)
+      contrast = hex[1..6].to_i(16) > 0xffffff / 2 ? "30" : "97"
+      "\e[48;2;#{r};#{g};#{b}m\e[#{contrast}m#{str || hex}\e[0m"
     end
 
     def apply_pigments(str, rx=nil)

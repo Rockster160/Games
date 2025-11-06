@@ -12,11 +12,19 @@ ARGV.reject! do |arg|
   end
 end
 ARG_FLAGS = options
+ENV["RAILS_CONSOLE"] = "true" if ENV["RAILS_CONSOLE"].nil?
 
 begin
   $local = true
   if File.file?(ARGV[0])
     script_file = ARGV.shift
+
+    script_dir = script_file[/.*?\/code\/[^\/]*?/].presence
+    script_dir ||= script_file[/(.*?)\/app(?:\/|$)/, 1].presence
+    script_dir = "#{script_dir}/" unless script_dir.nil?
+    pryrc_path = "#{script_dir}.pryrc"
+    load(pryrc_path) if File.file?(pryrc_path)
+
     script_code = File.read(script_file)
     eval(script_code, TOPLEVEL_BINDING, script_file)
   else
