@@ -310,9 +310,9 @@ class Cell
 end
 
 case ARGV[0]&.to_sym
-when :grid then require "/Users/rocco/code/games/wfc/grid.rb"
-when :game then require "/Users/rocco/code/games/wfc/game.rb"
-else require "/Users/rocco/code/games/wfc/cave.rb"
+when :grid then require "/Users/zoro/code/games/wfc/grid.rb"
+when :game then require "/Users/zoro/code/games/wfc/game.rb"
+else require "/Users/zoro/code/games/wfc/cave.rb"
 end
 
 begin

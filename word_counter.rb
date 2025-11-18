@@ -1,5 +1,5 @@
-require "/Users/rocco/code/games/tools"
-require "/Users/rocco/code/games/dictionary.rb"
+require "/Users/zoro/code/games/tools"
+require "/Users/zoro/code/games/dictionary.rb"
 
 counts = [
   [:a, [5810, [ 804, 1820, 1001, 1152, 1033]]],

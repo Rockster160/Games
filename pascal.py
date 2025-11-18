@@ -1,4 +1,4 @@
-# python3 /Users/rocco/code/games/pascal.py sup_sup_world
+# python3 /Users/zoro/code/games/pascal.py sup_sup_world
 
 import sys
 

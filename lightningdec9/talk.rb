@@ -136,4 +136,4 @@ end
 
 gameloop
 
-# ruby /Users/rocco/code/games/turkey_chaser.rb
+# ruby /Users/zoro/code/games/turkey_chaser.rb

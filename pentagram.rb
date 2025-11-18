@@ -6,7 +6,7 @@ chord = (ARGV[0] || 5).to_i # Distance between two far outer points
 # perimeter = 19.098
 
 require "pry-rails"
-require "/Users/rocco/code/games/triangle_solver/triangle.rb"
+require "/Users/zoro/code/games/triangle_solver/triangle.rb"
 
 def pi = Math::PI
 def tan(n) = Math.tan(n * (pi/180))

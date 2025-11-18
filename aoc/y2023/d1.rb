@@ -3,17 +3,17 @@
 $part = 1
 # $pryonce || ($pryonce ||= true) && binding.pry
 
-require "/Users/rocco/code/games/aoc/base"
+require "/Users/zoro/code/games/aoc/base"
 # Draw.cell_width = 1
 
 input = (
    if ARGV[0] != "test"
-    File.read("/Users/rocco/code/games/aoc/y2023/d1.txt")
+    File.read("/Users/zoro/code/games/aoc/y2023/d1.txt")
   else
     ""
   end
 )
-input = File.read("/Users/rocco/code/games/aoc/y2023/d1.txt") unless ARGV[0] == "test"
+input = File.read("/Users/zoro/code/games/aoc/y2023/d1.txt") unless ARGV[0] == "test"
 input = "two1nine
 eightwothree
 abcone2threexyz

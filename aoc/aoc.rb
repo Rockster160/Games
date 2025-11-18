@@ -15,7 +15,7 @@ if day == ""
   day = today.day
 end
 
-root = "/Users/rocco/code/games/aoc"
+root = "/Users/zoro/code/games/aoc"
 dir = "#{root}/y#{year}"
 filebase = "#{dir}/d#{day}"
 rb = "#{filebase}.rb"

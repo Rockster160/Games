@@ -1,15 +1,15 @@
 # $test = true
-# ruby /Users/rocco/code/games/aoc2022/gen.rb 13
+# ruby /Users/zoro/code/games/aoc2022/gen.rb 13
 require "pry-rails"
 require "json"
 # require "io/console"
 # require "io/wait"
-# require "/Users/rocco/code/games/engine/colorize"; include Colorize
-require "/Users/rocco/code/games/engine/draw"; include Draw
+# require "/Users/zoro/code/games/engine/colorize"; include Colorize
+require "/Users/zoro/code/games/engine/draw"; include Draw
 Draw.cell_width = 3
 def debug(*args); puts(*args) if $test; end
 def d(*args); p(*args) if $test; end
-input = File.read("/Users/rocco/code/games/aoc2022/d12.txt")
+input = File.read("/Users/zoro/code/games/aoc2022/d12.txt")
 input = "Sabqponm
 abcryxxl
 accszExk

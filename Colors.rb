@@ -1,5 +1,5 @@
 # Add helpful syntax here:
-# /Users/rocco/code/cheat/colors.md
+# /Users/zoro/code/cheat/colors.md
 # `cheat colors o`
 
 require "pry-rails"

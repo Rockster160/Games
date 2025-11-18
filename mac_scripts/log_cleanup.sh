@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Running via `crontab -e` daily
-# /Users/rocco/code/games/mac_scripts/log_cleanup.sh
+# /Users/zoro/code/games/mac_scripts/log_cleanup.sh
 
 # Truncate any */log/*.log to max 5MB
 find . -type f -path "*/log/*.log" ! -name "pry_log_*.log" -size +5M -print0 |

@@ -1,10 +1,10 @@
 require "pry-rails"
 require "json"
 
-require "/Users/rocco/code/games/engine/infini_board"
-require "/Users/rocco/code/games/engine/input"; include Input
-require "/Users/rocco/code/games/engine/colorize"; include Colorize
-require "/Users/rocco/code/games/engine/draw"; include Draw
+require "/Users/zoro/code/games/engine/infini_board"
+require "/Users/zoro/code/games/engine/input"; include Input
+require "/Users/zoro/code/games/engine/colorize"; include Colorize
+require "/Users/zoro/code/games/engine/draw"; include Draw
 
 # $pryonce || ($pryonce ||= true) && binding.pry
 def debug(*args); puts(*args) if $test; end

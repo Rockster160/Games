@@ -1,5 +1,5 @@
 require "pry-rails"
-require "/Users/rocco/code/games/randcos_density.rb"
+require "/Users/zoro/code/games/randcos_density.rb"
 
 def genome_mix(val1, val2, factor: 3)
   num = randcos(factor: factor, intervals: 2)

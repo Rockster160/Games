@@ -1,14 +1,14 @@
 $test = true
-# ruby /Users/rocco/code/games/aoc2022/gen.rb 10
+# ruby /Users/zoro/code/games/aoc2022/gen.rb 10
 require "pry-rails"
 require "json"
 
 require "io/console"
 require "io/wait"
-require "/Users/rocco/code/games/engine/colorize"; include Colorize
-require "/Users/rocco/code/games/engine/draw"; include Draw
+require "/Users/zoro/code/games/engine/colorize"; include Colorize
+require "/Users/zoro/code/games/engine/draw"; include Draw
 
-input = File.read("/Users/rocco/code/games/aoc2022/d9.txt")
+input = File.read("/Users/zoro/code/games/aoc2022/d9.txt")
 # input = "R 4
 # U 4
 # L 3

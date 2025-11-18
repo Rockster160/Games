@@ -1,5 +1,5 @@
-# rm -rf /Users/rocco/imessage_export; imessage-exporter -f txt
-# ruby /Users/rocco/code/games/message_explorer.rb "3855495068"
+# rm -rf /Users/zoro/imessage_export; imessage-exporter -f txt
+# ruby /Users/zoro/code/games/message_explorer.rb "3855495068"
 
 require_relative "message_parser"
 
@@ -7,7 +7,7 @@ q = ARGV[0].to_s
 # q = "1#{q}" if q.length == 10
 # q = "+#{q}" if q.length == 11
 
-files = Dir["/Users/rocco/imessage_export/*"].select { |f| f.include?(q) }
+files = Dir["/Users/zoro/imessage_export/*"].select { |f| f.include?(q) }
 if files.length == 1
   messages = Message.from_file(files.first)
   binding.pry

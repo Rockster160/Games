@@ -1,5 +1,5 @@
-require("/Users/rocco/code/games/tools.rb")
-require("/Users/rocco/code/games/colorize_monkey_patch.rb") && String.prepend(Colorizer)
+require("/Users/zoro/code/games/tools.rb")
+require("/Users/zoro/code/games/colorize_monkey_patch.rb") && String.prepend(Colorizer)
 
 # Usage:
 # ruby convert_colors.rb hex 255 0 0
@@ -14,8 +14,8 @@ end
 
 def usage
   puts "Usage:".grey
-  puts "  ruby /Users/rocco/code/games/convert_colors.rb hex 255 0 0".grey
-  puts "  ruby /Users/rocco/code/games/convert_colors.rb rgb #FF0000".grey
+  puts "  ruby /Users/zoro/code/games/convert_colors.rb hex 255 0 0".grey
+  puts "  ruby /Users/zoro/code/games/convert_colors.rb rgb #FF0000".grey
   puts "  hex 255 0 0".grey
   puts "  rgb #FF0000".grey
 end

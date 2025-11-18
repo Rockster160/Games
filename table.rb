@@ -1,4 +1,4 @@
-require "/Users/rocco/code/games/to_table.rb"
+require "/Users/zoro/code/games/to_table.rb"
 
 table_arr = ARGV[0].split("\n").map { |r| r.include?("\t") ? r.split("\t") : r.split(/\s*,\s*/) }
 ToTable.show(table_arr, align: :left, padding: 3)

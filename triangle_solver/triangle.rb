@@ -1,4 +1,4 @@
-require "/Users/rocco/code/games/engine/draw.rb"
+require "/Users/zoro/code/games/engine/draw.rb"
 require "ruby-svg"
 
 require_relative "triangle_helpers"

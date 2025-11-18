@@ -1,4 +1,4 @@
-require "/Users/rocco/code/games/tokenizer.rb"
+require "/Users/zoro/code/games/tokenizer.rb"
 # SurveyName
 #   Question1
 #     Answer1
@@ -72,8 +72,8 @@ module EasyYmlParser
 end
 
 if ENV["DEBUG"]
-  # DEBUG=true ruby /Users/rocco/code/games/easy_yml_parser.rb
-  require "/Users/rocco/code/games/tools_json_parser.rb";
-  json = EasyYmlParser.parse(File.read("/Users/rocco/code/games/rbchance/topics.yml"))
+  # DEBUG=true ruby /Users/zoro/code/games/easy_yml_parser.rb
+  require "/Users/zoro/code/games/tools_json_parser.rb";
+  json = EasyYmlParser.parse(File.read("/Users/zoro/code/games/rbchance/topics.yml"))
   puts ToolsJsonParser.pretty(json.to_json)
 end

@@ -1,4 +1,4 @@
-# require("/Users/rocco/code/games/colorize_monkey_patch.rb") && String.prepend(Colorizer)
+# require("/Users/zoro/code/games/colorize_monkey_patch.rb") && String.prepend(Colorizer)
 
 # TODO: Background colors
 # TODO: Support adding custom colors/aliases

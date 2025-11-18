@@ -1,9 +1,9 @@
 $test = true
-# ruby /Users/rocco/code/games/aoc2022/gen.rb 9
+# ruby /Users/zoro/code/games/aoc2022/gen.rb 9
 require "pry-rails"
 require "json"
 
-input = File.read("/Users/rocco/code/games/aoc2022/d8.txt")
+input = File.read("/Users/zoro/code/games/aoc2022/d8.txt")
 input = "30373
 25512
 65332

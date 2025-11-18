@@ -1,9 +1,9 @@
 class ErrorShowingFormatter
-  RSpec::Core::Formatters.register self, :example_passed, :example_pending, :example_failed, :close
+  RSpec::Core::Formatters.register self, :example_passed, :example_pending, :example_failed, :start_dump, :dump_summary, :close
 
   def initialize(output)
     @output = output
-    @spec_files = Set.new
+    @spec_files = {}
     @show_collected = true # ARGV.include?('-c')
   end
 
@@ -20,11 +20,26 @@ class ErrorShowingFormatter
     @output << RSpec::Core::Formatters::ConsoleCodes.wrap(" \a#{notification.example.location.gsub(/^\.\//, "")} ", :failure)
   end
 
-  def close(_notification)
+  def start_dump(_notification)
     if @show_collected
       @output << "\nCollected spec files:\n"
-      @spec_files.each { |file| @output << "  #{file}\n" }
+      @spec_files.each do |file, lines|
+        if lines.any? { |_, status| status == :failure }
+          lines.each do |line, status|
+            next unless status == :failure
+            @output << RSpec::Core::Formatters::ConsoleCodes.wrap("  #{file}#{line}\n", :failure)
+          end
+        else
+          @output << RSpec::Core::Formatters::ConsoleCodes.wrap("  #{file}\n", :success)
+        end
+      end
     end
+  end
+
+  def dump_summary(_summary)
+  end
+
+  def close(_notification)
   end
 
   private
@@ -33,13 +48,7 @@ class ErrorShowingFormatter
     full_file = notification.example.location.gsub(/^\.\//, "")
     line = full_file[/(\[[\d:]+\]|:\d+)$/, 1]
     file = full_file.gsub(/#{line}$/, "")
-    color = (
-      case status
-      when :passed  then 33
-      when :pending then 32
-      when :failure then 31
-      end
-    )
-    @spec_files << "\e[#{color}m#{file}#{line if status == :failure}\e[0m"
+    @spec_files[file] ||= {}
+    @spec_files[file][line] = status
   end
 end

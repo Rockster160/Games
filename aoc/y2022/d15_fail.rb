@@ -3,10 +3,10 @@ $draw = true
 $part = 1
 # $pryonce || ($pryonce ||= true) && binding.pry
 
-require "/Users/rocco/code/games/aoc2022/base"
+require "/Users/zoro/code/games/aoc2022/base"
 # Draw.cell_width = 1
 
-input = File.read("/Users/rocco/code/games/aoc2022/d15.txt")
+input = File.read("/Users/zoro/code/games/aoc2022/d15.txt")
 input = "Sensor at x=2, y=18: closest beacon is at x=-2, y=15
 Sensor at x=9, y=16: closest beacon is at x=10, y=16
 Sensor at x=13, y=2: closest beacon is at x=15, y=3

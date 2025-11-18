@@ -1,4 +1,4 @@
-require "/Users/rocco/code/games/kata/test_framework.rb"
+require "/Users/zoro/code/games/kata/test_framework.rb"
 require "pry-rails"
 
 def thing(a, b, c)

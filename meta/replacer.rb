@@ -1,9 +1,9 @@
 # TODO: Get rid of FileMatcher in favor of Replacer
 
-# require "/Users/rocco/code/games/meta/replacer.rb"
+# require "/Users/zoro/code/games/meta/replacer.rb"
 
 # ----- For multiple files file -----
-# require "/Users/rocco/code/games/meta/replacer.rb"
+# require "/Users/zoro/code/games/meta/replacer.rb"
 ## Use `replace!` or `Replacer.new(make_changes: true).replace` to apply changes
 # Replacer.replace(
 #   "app/validations/**/*.rb": {
@@ -16,7 +16,7 @@
 # )
 
 # ----- For an individual file -----
-# require "/Users/rocco/code/games/meta/file_replacer.rb"
+# require "/Users/zoro/code/games/meta/file_replacer.rb"
 # replacer = FileReplacer.new("config/routes.rb")
 # replacer.within(/\n  resources :call_logs.*?\n  end/m) do |resources|
 #   resources.within(/\n    collection do(.*?)\n    end/m) do |collection|

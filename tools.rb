@@ -1,8 +1,8 @@
-# require "/Users/rocco/code/games/tools.rb"
+# require "/Users/zoro/code/games/tools.rb"
 
 require "pry-rails"
-require "/Users/rocco/code/games/tools_json_parser"
-require "/Users/rocco/code/games/to_table.rb"
+require "/Users/zoro/code/games/tools_json_parser"
+require "/Users/zoro/code/games/to_table.rb"
 
 unless Object.new.respond_to?(:present?)
   class Object
@@ -165,7 +165,7 @@ class Tools
     #   "d"=>1}
 
     def tokenizer
-      require "/Users/rocco/code/Portfolio/app/service/tokenizer.rb"
+      require "/Users/zoro/code/Portfolio/app/service/tokenizer.rb"
       Tokenizer
     end
 
@@ -265,7 +265,7 @@ class Tools
     #   end
     # end
     def progress_bar(count, enumerator, &block)
-      require "/Users/rocco/code/games/progress_bar.rb"
+      require "/Users/zoro/code/games/progress_bar.rb"
       ProgressBar.track(count, enumerator, &block)
     end
 

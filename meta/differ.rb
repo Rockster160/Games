@@ -2,7 +2,7 @@
 # Differ.diff(file_text_1, file_text_2)
 # * Then need to show the line numbers and such
 
-# require "/Users/rocco/code/games/meta/differ.rb"
+# require "/Users/zoro/code/games/meta/differ.rb"
 # Differ.compare(str1, str2, only_changes: false)
 class Differ
   class << self

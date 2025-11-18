@@ -1,4 +1,4 @@
-require "/Users/rocco/code/games/easy_yml_parser.rb"
+require "/Users/zoro/code/games/easy_yml_parser.rb"
 require "pry-rails"
 
 # TODO:
@@ -76,7 +76,7 @@ end
 # p RbChance.from_file(ARGV[0])[*ARGV[1..]]
 # p RbChance.from_file(ARGV[0])[*ARGV[1..]].possibilities
 puts RbChance.from_file(ARGV[0])[*ARGV[1..]]
-# topics_file = "/Users/rocco/code/games/rbchance/topics.yml"
+# topics_file = "/Users/zoro/code/games/rbchance/topics.yml"
 # rb_chance_demo = ""
 
 #   static rand() {

@@ -1,5 +1,5 @@
-# rm -rf /Users/rocco/imessage_export; imessage-exporter -f txt
-# Message.from_file("/Users/rocco/imessage_export/Hype\ in\ the\ Chat🤪\ -\ 2.txt")
+# rm -rf /Users/zoro/imessage_export; imessage-exporter -f txt
+# Message.from_file("/Users/zoro/imessage_export/Hype\ in\ the\ Chat🤪\ -\ 2.txt")
 # messages = Message.messages
 
 require "pry-rails"
@@ -114,5 +114,5 @@ class Message
   end
 end
 
-# Message.from_file("/Users/rocco/imessage_export/Hype\ in\ the\ Chat🤪\ -\ 2.txt")
+# Message.from_file("/Users/zoro/imessage_export/Hype\ in\ the\ Chat🤪\ -\ 2.txt")
 # messages = Message.messages

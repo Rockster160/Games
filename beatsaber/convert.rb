@@ -4,7 +4,7 @@
 # bsaber Iridium Hottogo "Simple and clean" "Ocean Avenue"
 
 # -- Call with a path to a file to convert/transfer it
-# bsaber /Users/rocco/Downloads/425d4\ \(Simple\ And\ Clean\ -\ RateGyro\ \&\ OneSpookyBoi\).zip
+# bsaber /Users/zoro/Downloads/425d4\ \(Simple\ And\ Clean\ -\ RateGyro\ \&\ OneSpookyBoi\).zip
 
 # Finder → Locations → Network → zoropc → Connect As → Registered User → username:"owner" password: Z!
 # cd to the current (downloads) directory before running!
@@ -94,7 +94,7 @@ end
 def transfer(path, folder)
   filepath = [path, folder].join("")
 
-  # "/Users/rocco/Downloads/TWENTY\\ TWENTY\\ -\\ Jonas_0_0,\\ minsiii"
+  # "/Users/zoro/Downloads/TWENTY\\ TWENTY\\ -\\ Jonas_0_0,\\ minsiii"
   if system("mv #{esc(filepath)} /Volumes/BSLevels/#{esc(folder)}")
     pst("File moved to Windows: #{show(folder)}")
   else
@@ -127,12 +127,12 @@ if !@args.first.to_s.include?("/")
     pst " → Searching #{show(str)}"
     `open -a \"Google Chrome\" \"https://beatsaver.com/?q=#{URI::Parser.new.escape(str)}\"`
   end
-  pst " → /Users/rocco/code/games/beatsaber/convert.rb"
+  pst " → /Users/zoro/code/games/beatsaber/convert.rb"
   exit
 end
 
 if ARGV.empty?
-  pst " → /Users/rocco/code/games/beatsaber/convert.rb"
+  pst " → /Users/zoro/code/games/beatsaber/convert.rb"
   exit
 end
 
@@ -144,7 +144,7 @@ if !Dir.exist?("/Volumes/BSLevels") || @options.include?("--skip-transfer")
   exit
 end
 
-`cd /Users/rocco/Downloads`
+`cd /Users/zoro/Downloads`
 
 folders = @args.map { |filename| path_and_folder(filename) }
 unzipped = folders.filter_map { |path, folder| unzip(path, folder) }

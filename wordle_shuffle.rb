@@ -3,7 +3,7 @@
 # dread-bgggg (Black now despite the last letter being "d")
 
 require "pry-rails"
-require "/Users/rocco/code/games/dictionary.rb"
+require "/Users/zoro/code/games/dictionary.rb"
 # ARGV[0]
 # 🟩⬛🟨
 class Word
@@ -73,7 +73,7 @@ if ARGV.include?("-c")
 end
 if ARGV.include?("-C")
   print "\e[32m"
-  puts File.read("/Users/rocco/code/games/test.wordle.words").split("\n") & word.possibilities.map(&:downcase)
+  puts File.read("/Users/zoro/code/games/test.wordle.words").split("\n") & word.possibilities.map(&:downcase)
   print "\e[0m"
 end
 if ARGV.include?("-D")

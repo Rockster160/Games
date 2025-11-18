@@ -6,10 +6,10 @@ $part = 2
 $part ||= 1
 # $pryonce || ($pryonce ||= true) && binding.pry
 
-require "/Users/rocco/code/games/aoc2022/base"
+require "/Users/zoro/code/games/aoc2022/base"
 # Draw.cell_width = 1
 
-input = File.read("/Users/rocco/code/games/aoc2022/d17.txt")
+input = File.read("/Users/zoro/code/games/aoc2022/d17.txt")
 input = ">>><<><>><<<>><>>><<<>>><<<><<<>><>><<>>
 " if $test
 

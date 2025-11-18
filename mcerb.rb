@@ -116,7 +116,7 @@ class MCERB
 end
 
 path = ARGV[0]
-# "/Users/rocco/code/games/mc_datapacks/cauldron_brewing"
+# "/Users/zoro/code/games/mc_datapacks/cauldron_brewing"
 
 # Do some sort of validation here to make sure we can find the config file and such
 

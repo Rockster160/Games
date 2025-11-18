@@ -121,7 +121,7 @@ def colorout(x)
 end
 
 # The god mode function right here
-require "/Users/rocco/code/games/randcos_density.rb"
+require "/Users/zoro/code/games/randcos_density.rb"
 # def randcos(factor:, intervals:)
 #   loop do
 #     x = rand

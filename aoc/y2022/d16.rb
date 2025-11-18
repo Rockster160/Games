@@ -2,10 +2,10 @@
 $part = 1
 # $pryonce || ($pryonce ||= true) && binding.pry
 
-require "/Users/rocco/code/games/aoc2022/base"
+require "/Users/zoro/code/games/aoc2022/base"
 # Draw.cell_width = 1
 
-input = File.read("/Users/rocco/code/games/aoc2022/d16.txt")
+input = File.read("/Users/zoro/code/games/aoc2022/d16.txt")
 input = "Valve AA has flow rate=0; tunnels lead to valves DD, II, BB
 Valve BB has flow rate=13; tunnels lead to valves CC, AA
 Valve CC has flow rate=2; tunnels lead to valves DD, BB

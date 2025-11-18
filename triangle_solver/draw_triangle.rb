@@ -111,6 +111,6 @@ module DrawTriangle
       svg.rect(svg.minx, svg.miny, svg.width, svg.height, stroke: :blue, stroke_width: 0.1)
     end
     # Write to file, if using live-watch, will auto-reload the preview
-    File.open("/Users/rocco/code/games/live_svg/file.svg", "w") { |file| file.write(svg.to_svg) }
+    File.open("/Users/zoro/code/games/live_svg/file.svg", "w") { |file| file.write(svg.to_svg) }
   end
 end

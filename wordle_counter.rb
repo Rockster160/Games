@@ -1,15 +1,15 @@
-dir = "/Users/rocco/imessage_export"
+dir = "/Users/zoro/imessage_export"
 filenames = Dir.entries(dir).select { |file| file.include?("Hype in the Chat") || file.include?("Villagers") }
 if ENV["USE_CACHE"].nil? || filenames.none? { |filename| !File.file?(filename) }
   puts "\e[33mResetting cache!\e[0m"
-  puts `rm -rf /Users/rocco/imessage_export; imessage-exporter -f txt`
+  puts `rm -rf /Users/zoro/imessage_export; imessage-exporter -f txt`
 else
   puts "\e[33mUsing cache!\e[0m"
 end
 
 # ==================== Helpers ====================
-require "/Users/rocco/code/games/message_parser.rb" # adds the Message class
-require "/Users/rocco/code/games/imessage_table.rb" # adds helper method module
+require "/Users/zoro/code/games/message_parser.rb" # adds the Message class
+require "/Users/zoro/code/games/imessage_table.rb" # adds helper method module
 include IMessageTable # adds helper methods
 # Extend message class to have wordle attrs
 class Message

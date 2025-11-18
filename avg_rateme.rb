@@ -1,5 +1,5 @@
-require "/Users/rocco/code/games/scrape"
-require "/Users/rocco/code/games/color_mapper"
+require "/Users/zoro/code/games/scrape"
+require "/Users/zoro/code/games/color_mapper"
 
 def mapper
   @mapping ||= ColorMapper.new(

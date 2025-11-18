@@ -19,8 +19,8 @@ BOX_CHARS = {
   md: "┼",
 }
 
-require "/Users/rocco/code/games/kata_test_framework.rb"
-require "/Users/rocco/code/games/engine/engine"
+require "/Users/zoro/code/games/kata_test_framework.rb"
+require "/Users/zoro/code/games/engine/engine"
 require "pry-rails"
 
 class SudokuSolver

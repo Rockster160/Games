@@ -1,5 +1,5 @@
 require "pry-rails"
-input = File.read("/Users/rocco/code/games/aoc2022/d2.txt")
+input = File.read("/Users/zoro/code/games/aoc2022/d2.txt")
 # input = "A Y\nB X\nC Z"
 
 @them = {

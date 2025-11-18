@@ -1,4 +1,4 @@
-directory = "/Users/rocconicholls/Downloads/*"
+directory = "/Users/zoronicholls/Downloads/*"
 target = " copy"
 newTarget = ""
 

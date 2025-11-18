@@ -5,7 +5,7 @@
 #   end
 # end
 # replacer.save
-require "/Users/rocco/code/games/meta/differ.rb"
+require "/Users/zoro/code/games/meta/differ.rb"
 
 class ReplaceableText
   attr_accessor :text, :starting_text, :matchdata

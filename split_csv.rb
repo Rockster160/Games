@@ -1,6 +1,6 @@
 #!/usr/bin/env ruby -w
 
-filename = "/Users/rocconicholls/Downloads/total care patient list - Copy of PatientDemo_2Line.csv"
+filename = "/Users/zoronicholls/Downloads/total care patient list - Copy of PatientDemo_2Line.csv"
 lines_per_file = 100
 header_lines = 1
 

@@ -1,4 +1,4 @@
-# ruby /Users/rocco/code/games/update_outdated.rb "$(echo -ne "$(bundle outdated --filter-patch)")"
+# ruby /Users/zoro/code/games/update_outdated.rb "$(echo -ne "$(bundle outdated --filter-patch)")"
 
 require "pry-rails"
 

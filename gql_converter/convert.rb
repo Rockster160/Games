@@ -95,7 +95,7 @@ end
 
 class Templater
   def self.from_template(template, opts)
-    text = File.read("/Users/rocco/code/games/gql_converter/templates/#{template}_template.txt")
+    text = File.read("/Users/zoro/code/games/gql_converter/templates/#{template}_template.txt")
 
     opts.each do |opt_key, opt_val|
       text.gsub!("{{#{opt_key.to_s}}}", opt_val.to_s)
@@ -246,7 +246,7 @@ class GQLConvert
   end
 end
 
-$root = "/Users/rocco/code/slingshot"
+$root = "/Users/zoro/code/slingshot"
 GQLConvert.new(
   "addFacebookAccountToCompany",
   method:            :patch,

@@ -1,5 +1,5 @@
 require "pry-rails"
-require "/Users/rocco/code/games/engine/engine"
+require "/Users/zoro/code/games/engine/engine"
 
 # https://medium.com/swlh/programming-puzzle-lights-toggle-f4d27bf3683e
 # https://www.xarg.org/2018/07/lightsout-solution-using-linear-algebra/

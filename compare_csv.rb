@@ -41,7 +41,7 @@ end
 
 lista = List.new(
   :lista,
-  "/Users/rocconicholls/Documents/BrendanBOB125/Individual-Table\ 1.csv",
+  "/Users/zoronicholls/Documents/BrendanBOB125/Individual-Table\ 1.csv",
   0,
   2,
   3
@@ -49,7 +49,7 @@ lista = List.new(
 
 listb = List.new(
   :listb,
-  "/Users/rocconicholls/Downloads/applications-933132-20210127T000405.csv",
+  "/Users/zoronicholls/Downloads/applications-933132-20210127T000405.csv",
   0,
   1,
   5,

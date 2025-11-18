@@ -2,19 +2,19 @@ $test = true
 $draw = true
 $part = 1
 # $done || ($done ||= true) && binding.pry
-# ruby /Users/rocco/code/games/aoc2022/gen.rb 15
+# ruby /Users/zoro/code/games/aoc2022/gen.rb 15
 require "pry-rails"
 require "json"
 # require "io/console"
 # require "io/wait"
-require "/Users/rocco/code/games/engine/infini_board"
-require "/Users/rocco/code/games/engine/input"; include Input
-require "/Users/rocco/code/games/engine/colorize"; include Colorize
-require "/Users/rocco/code/games/engine/draw"; include Draw
+require "/Users/zoro/code/games/engine/infini_board"
+require "/Users/zoro/code/games/engine/input"; include Input
+require "/Users/zoro/code/games/engine/colorize"; include Colorize
+require "/Users/zoro/code/games/engine/draw"; include Draw
 # Draw.cell_width = 1
 def debug(*args); puts(*args) if $test; end
 def d(*args); p(*args) if $test; end
-input = File.read("/Users/rocco/code/games/aoc2022/d14.txt")
+input = File.read("/Users/zoro/code/games/aoc2022/d14.txt")
 input = "498,4 -> 498,6 -> 496,6
 503,4 -> 502,4 -> 502,9 -> 494,9" if $test
 

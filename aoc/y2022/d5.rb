@@ -1,6 +1,6 @@
-# ruby /Users/rocco/code/games/aoc2022/gen.rb 6
+# ruby /Users/zoro/code/games/aoc2022/gen.rb 6
 require "pry-rails"
-input = File.read("/Users/rocco/code/games/aoc2022/d5.txt")
+input = File.read("/Users/zoro/code/games/aoc2022/d5.txt")
 # input =
 # "    [D]
 # [N] [C]

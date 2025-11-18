@@ -1,4 +1,4 @@
-# svgwatcher /Users/rocco/code/games/live_svg/svg.rb
+# svgwatcher /Users/zoro/code/games/live_svg/svg.rb
 require "ruby-svg"
 
 # SVG
@@ -14,7 +14,7 @@ require "ruby-svg"
 #   svg.polygon(*points, **attrs, &block)
 #   svg.item(tag, **attrs, &block)
 
-SVG.write(:svg, filename: "/Users/rocco/code/games/live_svg/file.svg") do |svg|
+SVG.write(:svg, filename: "/Users/zoro/code/games/live_svg/file.svg") do |svg|
   coin_dia = 100
   coin_r = coin_dia/2
   svg.width = coin_dia

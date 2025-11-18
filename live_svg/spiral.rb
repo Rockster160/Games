@@ -1,4 +1,4 @@
-# svgwatcher /Users/rocco/code/games/live_svg/svg.rb
+# svgwatcher /Users/zoro/code/games/live_svg/svg.rb
 require "ruby-svg"
 
 # SVG
@@ -43,7 +43,7 @@ SVG.register(:spiral) do |svg, attrs|
   svg.path(path.join(" "), **attrs)
 end
 
-SVG.write(:svg, filename: "/Users/rocco/code/games/live_svg/file.svg") do |svg|
+SVG.write(:svg, filename: "/Users/zoro/code/games/live_svg/file.svg") do |svg|
   svg.width = 400
   svg.height = 400
   # svg.fill = :black

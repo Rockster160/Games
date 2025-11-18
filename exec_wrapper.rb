@@ -1,5 +1,5 @@
 puts "\r\e[K\e[32mLoaded!\e[0m"
-load("/Users/rocco/.pryrc")
+load("/Users/zoro/.pryrc")
 
 options = {}
 ARGV.reject! do |arg|

@@ -6,7 +6,7 @@ Encoding.default_internal = Encoding::UTF_8
 #
 
 # Because this is run from ~/Applications, it doesn't source the env vars correctly
-raw_env = `env -i sh -c 'set -a; source /Users/rocco/.zshenv && ruby -e "p ENV"'`
+raw_env = `env -i sh -c 'set -a; source /Users/zoro/.zshenv && ruby -e "p ENV"'`
 new_env_hash = eval(raw_env)
 ["SHLVL", "PWD", "_"].each { |blacklist| new_env_hash.delete(blacklist) }
 new_env_hash.each { |k, v| ENV[k] = v }
@@ -18,8 +18,8 @@ new_env_hash.each { |k, v| ENV[k] = v }
 # -- list
 # crontab -e
 # -- edit
-# * * * * * /Users/rocco/.rbenv/shims/ruby /Users/rocco/code/games/dashboard_automations/refresh_local_dashboard_data.rb
-# * * * * * /Users/rocco/.rbenv/shims/ruby /Users/rocco/code/games/dashboard_automations/refresh_local_dashboard_data.tmp.rb
+# * * * * * /Users/zoro/.rbenv/shims/ruby /Users/zoro/code/games/dashboard_automations/refresh_local_dashboard_data.rb
+# * * * * * /Users/zoro/.rbenv/shims/ruby /Users/zoro/code/games/dashboard_automations/refresh_local_dashboard_data.tmp.rb
 # * * * * * open -g /Applications/RefreshLocalDashboardData.app
 
 require "date"
@@ -87,7 +87,7 @@ end
 
 class Contacts < DataManager
   def get
-    _stdout, stderr, _status = Open3.capture3("osascript -l JavaScript /Users/rocco/code/games/dashboard_automations/contacts_data.jxa")
+    _stdout, stderr, _status = Open3.capture3("osascript -l JavaScript /Users/zoro/code/games/dashboard_automations/contacts_data.jxa")
 
     JSON.parse(stderr) # console.log outputs to stderr for some reason
   end
@@ -95,7 +95,7 @@ end
 
 class Notes < DataManager
   def get
-    _stdout, stderr, _status = Open3.capture3("osascript -l JavaScript /Users/rocco/code/games/dashboard_automations/notes_data.jxa")
+    _stdout, stderr, _status = Open3.capture3("osascript -l JavaScript /Users/zoro/code/games/dashboard_automations/notes_data.jxa")
     raw_notes = stderr
     date, _title, *items = raw_notes.split("\n")
 
@@ -108,7 +108,7 @@ end
 
 class Reminders < DataManager
   def get
-    _stdout, stderr, _status = Open3.capture3("osascript -l JavaScript /Users/rocco/code/games/dashboard_automations/reminders_data.jxa")
+    _stdout, stderr, _status = Open3.capture3("osascript -l JavaScript /Users/zoro/code/games/dashboard_automations/reminders_data.jxa")
 
     JSON.parse(stderr)
   end

@@ -1,5 +1,5 @@
 # require "pry-rails"
-require "/Users/rocco/code/games/ascii_table"
+require "/Users/zoro/code/games/ascii_table"
 
 input = ARGV.join(" ").then { |s| s.length > 0 ? s : "A && B" }
 vars = input.split("").select { |char| char.match?(/[a-z]/i) }.uniq

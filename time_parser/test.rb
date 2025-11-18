@@ -11,7 +11,7 @@ def now
 end
 
 def parse(str)
-  `ruby /Users/rocco/code/games/time_parser/parse.rb '#{str}'`.strip
+  `ruby /Users/zoro/code/games/time_parser/parse.rb '#{str}'`.strip
 end
 
 class TestTimeParsing < Minitest::Test

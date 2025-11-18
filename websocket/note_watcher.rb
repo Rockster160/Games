@@ -1,4 +1,4 @@
-#!/Users/rocco/.rbenv/shims/ruby
+#!/Users/zoro/.rbenv/shims/ruby
 
 # TODO!
 # Should not PATCH on startup unless the timestamps have changed.
@@ -6,7 +6,7 @@
 # Restart:
 # kill $(ps aux | grep note_watcher -i | grep -v grep | awk '{print $2}')
 
-# ruby /Users/rocco/code/games/websocket/note_watcher.rb allow
+# ruby /Users/zoro/code/games/websocket/note_watcher.rb allow
 # unless ARGV.include?("allow")
 #   sleep 60
 #   exit
@@ -276,10 +276,10 @@ Syncer.run(
   uri: URI.parse(BASE_WS),
   auth_token: AUTH_TOKEN,
   file_mapping: {
-    "/Users/rocco/.zshrc" => 96,
+    "/Users/zoro/.zshrc" => 96,
     # Doesn't currently work with nested folders - assumes every folder name is unique
-    "/Users/rocco/todo_*.txt" => "/todo",
-    "/Users/rocco/code/prm/*" => "/prm",
+    "/Users/zoro/todo_*.txt" => "/todo",
+    "/Users/zoro/code/prm/*" => "/prm",
   }
 )
 
@@ -303,16 +303,16 @@ Syncer.run(
 #     <string>com.rocco.websocket-filewatcher</string>
 #     <key>ProgramArguments</key>
 #     <array>
-#         <string>/Users/rocco/code/games/websocket/note_watcher.rb</string>
+#         <string>/Users/zoro/code/games/websocket/note_watcher.rb</string>
 #     </array>
 #     <key>RunAtLoad</key>
 #     <true/>
 #     <key>KeepAlive</key>
 #     <true/>
 #     <key>StandardOutPath</key>
-#     <string>/Users/rocco/code/games/websocket/log.log</string>
+#     <string>/Users/zoro/code/games/websocket/log.log</string>
 #     <key>StandardErrorPath</key>
-#     <string>/Users/rocco/code/games/websocket/err.log</string>
+#     <string>/Users/zoro/code/games/websocket/err.log</string>
 # </dict>
 # </plist>
 # Make sure to replace /path/to/your/ruby, /path/to/your/script.rb, /path/to/your/log/output.log, and /path/to/your/log/error.log with the actual paths. The RunAtLoad key makes sure the script starts at login, and KeepAlive ensures it's restarted if it exits.

@@ -1,7 +1,7 @@
-# ruby /Users/rocco/code/games/aoc2022/gen.rb 8
+# ruby /Users/zoro/code/games/aoc2022/gen.rb 8
 require "json"
 require "pry-rails"
-input = File.read("/Users/rocco/code/games/aoc2022/d7.txt")
+input = File.read("/Users/zoro/code/games/aoc2022/d7.txt")
 @pwd = ["/"]
 @dir = {}
 

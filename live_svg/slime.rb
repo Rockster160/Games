@@ -1,4 +1,4 @@
-# svgwatcher /Users/rocco/code/games/live_svg/svg.rb
+# svgwatcher /Users/zoro/code/games/live_svg/svg.rb
 require "ruby-svg"
 
 # SVG
@@ -67,7 +67,7 @@ end
 
 bw = true
 
-SVG.write(:svg, filename: "/Users/rocco/code/games/live_svg/file.svg") do |svg|
+SVG.write(:svg, filename: "/Users/zoro/code/games/live_svg/file.svg") do |svg|
   svg.width = 100
   svg.height = 100
   # svg.fill = :black

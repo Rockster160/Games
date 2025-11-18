@@ -1,15 +1,15 @@
 # $test = true
-# ruby /Users/rocco/code/games/aoc2022/gen.rb 12
+# ruby /Users/zoro/code/games/aoc2022/gen.rb 12
 require "pry-rails"
 require "json"
 # require "io/console"
 # require "io/wait"
-require "/Users/rocco/code/games/engine/colorize"; include Colorize
-require "/Users/rocco/code/games/engine/draw"; include Draw
+require "/Users/zoro/code/games/engine/colorize"; include Colorize
+require "/Users/zoro/code/games/engine/draw"; include Draw
 # Draw.cell_width = 1
 def debug(*args); puts(*args) if $test; end
 def d(*args); p(*args) if $test; end
-input = File.read("/Users/rocco/code/games/aoc2022/d11.txt")
+input = File.read("/Users/zoro/code/games/aoc2022/d11.txt")
 input = "Monkey 0:
   Starting items: 79, 98
   Operation: new = old * 19
