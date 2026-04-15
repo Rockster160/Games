@@ -1,12 +1,10 @@
-m
-
 # ["https://ardesian.com/webhooks/local_ping", "http://localhost:3141/webhooks/local_ping"].each do |url|
 #   headers = { "Authorization": "Basic #{ENV['PORTFOLIO_AUTH']}" }
 #   ::RestClient.post(url, {}, headers)
 # rescue StandardError => e
 # end
 
-"This is now taken care of on the Desktop itself via a cron job:"
+"This is now taken care of on the Desktop itself via a cron job."
 
 # https://ardesian.com/webhooks/local_ping
 # 1717EB5DCD8F6F68DDC7CF825F93B31C

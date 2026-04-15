@@ -1,6 +1,9 @@
 require "json"
 require "pry-rails"
 
+# require "/Users/zoro/code/games/tools_json_parser.rb"
+# ToolsJsonParser.pretty(hash, multiline: true)
+
 class ToolsJsonParser
   class << self
     def timestamp_regex

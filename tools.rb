@@ -239,6 +239,17 @@ class Tools
       end.join(" ")
     end
 
+    def csv_to_hash(csv_string)
+      require "csv"
+      (
+        if csv_string.ends_with?(".csv")
+            CSV.read(csv_string, headers: true)
+          else
+            CSV.parse(csv_string, headers: true)
+        end
+      ).map { |row| row.to_h.transform_keys(&:to_sym) }
+    end
+
     def hashes_to_csv(hashes)
       keys = hashes.each_with_object(Set.new) { |row, set| set.merge(row.keys) }
       [keys.to_a] + hashes.map { |row| keys.map { |k| row[k] } }

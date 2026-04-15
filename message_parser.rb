@@ -40,10 +40,15 @@ class Message
   attr_accessor :author, :from, :timestamp, :body, :rawdate
   DATE_REGEX = /\w{3} \d{2}, \d{4}  ?\d{1,2}:\d{2}:\d{2} (?:A|P)M/
   CONTACTS = {
-    "+18013496903" => :Saya,
-    "+18013497798" => :Brendan,
-    "Me"           => :Rocco,
+    "+18013496903"  => :Saya,
+    "+18013497798"  => :Brendan,
+    "+18015545785"  => :Chelsea,
+    "Luffy Murton"  => :Brendan,
+    "Saya Murton"   => :Saya,
+    "Chelsea Lopez" => :Chelsea,
+    "Me"            => :Rocco,
   }
+  @@missing_contacts = {}
   @@messages = []
   def self.messages = @@messages
 
@@ -101,6 +106,10 @@ class Message
     @timestamp = DateTime.parse(date)
     @from = author
     @author = CONTACTS[author]
+    if @author.nil? && !@@missing_contacts.key?(author)
+      @@missing_contacts[author] = true
+      puts "\e[33m[WARNING] -- Missing contact for: '#{author}'\e[0m"
+    end
     @body = body
     @index = @@messages.length
   end

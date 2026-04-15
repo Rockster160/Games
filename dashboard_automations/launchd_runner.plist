@@ -1,0 +1,29 @@
+Useful commands for managing it:
+  - launchctl stop com.zoro.refresh-dashboard-data — stop the current run
+  - launchctl unload ~/Library/LaunchAgents/com.zoro.refresh-dashboard-data.plist — disable it
+  - launchctl load ... — re-enable it
+  - cat /tmp/refresh-dashboard-data.log — check logs
+launchctl load ~/Library/LaunchAgents/com.zoro.refresh-dashboard-data.plist
+ ../../Library/LaunchAgents/com.zoro.refresh-dashboard-data.plist
+
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+   <key>Label</key>
+   <string>com.zoro.refresh-dashboard-data</string>
+   <key>ProgramArguments</key>
+   <array>
+           <string>/Users/zoro/.rbenv/shims/ruby</string>
+           <string>/Users/zoro/code/games/dashboard_automations/refresh_local_dashboard_data.rb</string>
+   </array>
+   <key>StartInterval</key>
+   <integer>60</integer>
+   <key>StandardOutPath</key>
+   <string>/tmp/refresh-dashboard-data.log</string>
+   <key>StandardErrorPath</key>
+   <string>/tmp/refresh-dashboard-data.log</string>
+   <key>RunAtLoad</key>
+   <true/>
+</dict>
+</plist>

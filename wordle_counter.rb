@@ -42,10 +42,10 @@ def points(wordles)
   last_month = (this_month.first << 1).then { |m| m..((m >> 1) - 1) }
   last_month_days = last_month.then { |d| date_wordle(d.first)..date_wordle(d.last) }
 
-  alltime_scores = { Rocco: 0, Saya: 0, Brendan: 0 }
-  month_scores = { Rocco: 0, Saya: 0, Brendan: 0 }
-  last_month_scores = { Rocco: 0, Saya: 0, Brendan: 0 }
-  author_wordles = { Rocco: [], Saya: [], Brendan: [] }
+  alltime_scores = { Rocco: 0, Saya: 0, Brendan: 0, Chelsea: 0 }
+  month_scores = { Rocco: 0, Saya: 0, Brendan: 0, Chelsea: 0 }
+  last_month_scores = { Rocco: 0, Saya: 0, Brendan: 0, Chelsea: 0 }
+  author_wordles = { Rocco: [], Saya: [], Brendan: [], Chelsea: [] }
 
   wordles.each do |m|
     next if author_wordles[m.author].include?(m.wordle_day)
@@ -83,8 +83,8 @@ points(wordles)
 
 def victories(messages)
   wordles = messages.select { |m| m.body.match?(/Wordle [\d,]*.*?[\dX]\/6/) }
-  author_wordles = { Rocco: [], Saya: [], Brendan: [] }
-  author_scores = { Rocco: [], Saya: [], Brendan: [] }
+  author_wordles = { Rocco: [], Saya: [], Brendan: [], Chelsea: [] }
+  author_scores = { Rocco: [], Saya: [], Brendan: [], Chelsea: [] }
   grouped_scores = wordles.each_with_object({}) do |m, data|
     match = m.body.match(/Wordle (?<day>[\d,]*).*?(?<score>[\dX])\/6/)
     score = match[:score] == "X" ? 7 : match[:score].to_i
@@ -101,10 +101,18 @@ def victories(messages)
     Rocco:   0,
     Brendan: 0,
     Saya:    0,
+    Chelsea: 0,
     BRStie:  0,
+    BRSCtie: 0,
     BStie:   0,
     RStie:   0,
     BRtie:   0,
+    BSCtie:  0,
+    RSCtie:  0,
+    BRCtie:  0,
+    BCtie:   0,
+    RCtie:   0,
+    SCtie:   0,
   }
 
   grouped_scores.each do |_day, scores|
@@ -124,6 +132,7 @@ def victories(messages)
     "R" => "Rocco",
     "S" => "Saya",
     "B" => "Brendan",
+    "C" => "Chelsea",
   }
   wins.sort_by { |k,v| -v }.each do |win, count|
     if win.to_s.include?("tie")
