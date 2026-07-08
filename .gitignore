@@ -2,6 +2,7 @@
 /*hide.*
 *.tmp.*
 **/*.log
+*.svg
 Saves/
 google_sheets/
 textual/

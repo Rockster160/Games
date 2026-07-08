@@ -2,6 +2,8 @@
 Encoding.default_external = Encoding::UTF_8
 Encoding.default_internal = Encoding::UTF_8
 
+# !!! NOTE !!! This is now fully disabled in favor of Agenda-Calendar syncing.
+
 # Because this is run from ~/Applications, it doesn't source the env vars correctly
 raw_env = `env -i sh -c 'set -a; source /Users/zoro/.zshenv && ruby -e "p ENV"'`
 new_env_hash = eval(raw_env)
@@ -10,10 +12,10 @@ new_env_hash.each { |k, v| ENV[k] = v }
 
 # Run via launchd: dashboard_automations/launchd_runner.plist
 # Useful commands for managing it:
-# - launchctl stop com.zoro.refresh-dashboard-data — stop the current run
-# - launchctl unload ~/Library/LaunchAgents/com.zoro.refresh-dashboard-data.plist — disable it
-# - launchctl load ... — re-enable it
-# - cat /tmp/refresh-dashboard-data.log — check logs
+# - launchctl stop com.zoro.refresh-dashboard-data # stop the current run
+# - launchctl unload ~/Library/LaunchAgents/com.zoro.refresh-dashboard-data.plist # disable it
+# - launchctl load ... # re-enable it
+# - cat /tmp/refresh-dashboard-data.log # check logs
 
 require "date"
 require "json"

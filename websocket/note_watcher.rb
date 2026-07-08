@@ -15,7 +15,6 @@
 require "websocket-client-simple"
 require "uri"
 require "json"
-require "base64"
 require "pry-rails"
 require "rest-client"
 
@@ -27,7 +26,7 @@ BASE_HOST = @prod ? "ardesian.com" : "localhost:3141"
 SECURE = BASE_HOST.include?("localhost") ? "" : "s"
 BASE_URL = "http#{SECURE}://#{BASE_HOST}"
 BASE_WS = "ws#{SECURE}://#{BASE_HOST}"
-AUTH_TOKEN = Base64.urlsafe_encode64("Rockster160:#{ENV["LOCAL_ME_PASS"]}")
+AUTH_TOKEN = ENV["NOTE_WATCH_API_KEY"] || abort("NOTE_WATCH_API_KEY env var is required")
 
 class String
   def titleize
@@ -87,8 +86,13 @@ class WatchedDirectory
     @files << WatchedFile.new(filepath, json[:id]) unless @files.find { |rfile| rfile.server_id == json[:id] }
   end
 
+  # New files created by the sync use dashes to match the user's `todo`
+  # shell alias (which derives filenames from ${PWD##*/} — i.e. the current
+  # repo dir, which is dash-conventioned). Existing underscore-variant files
+  # are still recognized in #check via `.parameterize` equivalence, so this
+  # doesn't strand any legacy files.
   def filename_to_filepath(filename)
-    @local_match.gsub("*", filename.parameterize.gsub("-", "_"))
+    @local_match.gsub("*", filename.parameterize)
   end
 
   def create_local_file(page_data)
@@ -107,10 +111,32 @@ class WatchedDirectory
     if existing_local.nil?
       create_local_file(page_data)
     else
-      file = WatchedFile.new(filepath, page_data[:id])
+      # Bind to the ACTUAL local path, not the computed dash form —
+      # otherwise legacy underscore-named files fail File.mtime with ENOENT.
+      file = WatchedFile.new(existing_local, page_data[:id])
       file.check(page_data[:timestamp].to_i)
       @files << file unless @files.find { |rfile| rfile.server_id == file.server_id }
     end
+  end
+
+  # Server deleted this page. Drop our tracked WatchedFile. Unlink the local
+  # file ONLY if no other tracked page still points at the same filepath
+  # (protects against collision pairs where a survivor still needs it).
+  def remove_by_server_id(server_id)
+    victim = @files.find { |f| f.server_id.to_i == server_id.to_i }
+    return false if victim.nil?
+
+    @files.delete(victim)
+    still_used = @files.any? { |f| f.filepath == victim.filepath }
+    if still_used
+      puts "\e[35m[DROP TRACKING][id=#{server_id}] #{victim.filepath} (collision survivor keeps file)\e[0m"
+    elsif File.exist?(victim.filepath)
+      puts "\e[31m[DELETE LOCAL][id=#{server_id}] #{victim.filepath}\e[0m"
+      File.delete(victim.filepath)
+    else
+      puts "\e[35m[DROP TRACKING][id=#{server_id}] #{victim.filepath} (already absent locally)\e[0m"
+    end
+    true
   end
 end
 
@@ -175,6 +201,11 @@ class Syncer
     @file_mapping = file_mapping
     @directories = []
     @files = []
+    # Serializes handle() (WS-callback thread) against the main-loop
+    # sweep, so checkall never runs mid-batch and races into
+    # POST-as-new-page for a local file whose server counterpart is
+    # still queued in the changes array.
+    @mutex = Mutex.new
     file_mapping.each do |filepath, server_id|
       if filepath.include?("*")
         next if @directories.find { |dir| dir.server_match == server_id }
@@ -215,8 +246,10 @@ class Syncer
             sleep 1
             break
           end
-          @files.each(&:check)
-          @directories.each(&:checkall)
+          @mutex.synchronize do
+            @files.each(&:check)
+            @directories.each(&:checkall)
+          end
           sleep 1 # Just so we're not constantly checking the files
         end
       rescue StandardError => e
@@ -255,20 +288,51 @@ class Syncer
     else
       handle(data[:message]) if data[:message]
     end
+  end
 
-    def handle(data)
-      puts "\e[33m[LOGIT] | #{data[:changes]}\e[0m"
-      data[:changes]&.each do |page_data|
-        file = @files.find { |file| file.server_id.to_i == page_data[:id].to_i }
-        file&.check(page_data[:timestamp].to_i)
-        next unless file.nil?
-        @directories.each { |dir|
-          dir.check(page_data) if dir.server_match == page_data[:folder]
-          dir.pulled = true
-        }
-      end
-      puts "Message Received: #{data}" unless data[:changes]
+  def handle(data)
+    puts "\e[33m[LOGIT] | #{data[:changes]}\e[0m"
+    changes = data[:changes]
+    unless changes
+      puts "Message Received: #{data}"
+      return
     end
+
+    # Hold the mutex for the WHOLE batch: prevents the main sweep from
+    # firing checkall (and POSTing local files as new pages) while we're
+    # still processing the initial request_timestamps response.
+    @mutex.synchronize do
+      changes.each do |page_data|
+        if page_data[:deleted]
+          apply_delete(page_data)
+          next
+        end
+        file = @files.find { |f| f.server_id.to_i == page_data[:id].to_i }
+        if file
+          file.check(page_data[:timestamp].to_i)
+        else
+          @directories.each { |dir|
+            dir.check(page_data) if dir.server_match == page_data[:folder]
+          }
+        end
+      end
+      # Only after the whole batch is applied do we let checkall push
+      # anything. Any local file still without a WatchedFile at this
+      # point is genuinely local-only and can be POSTed.
+      @directories.each { |dir| dir.pulled = true }
+    end
+  end
+
+  def apply_delete(page_data)
+    id = page_data[:id]
+    removed = @directories.any? { |dir| dir.remove_by_server_id(id) }
+    top_level = @files.find { |f| f.server_id.to_i == id.to_i }
+    if top_level
+      puts "\e[35m[DROP TRACKING][id=#{id}] #{top_level.filepath} (top-level mapping — local file left in place)\e[0m"
+      @files.delete(top_level)
+      removed = true
+    end
+    puts "\e[35m[DELETE][id=#{id}] not tracked locally\e[0m" unless removed
   end
 end
 
@@ -283,62 +347,84 @@ Syncer.run(
   }
 )
 
-# ===== Restart =====
-# kill $(ps aux | grep note_watcher -i | awk '{print $2}')
-# Will auto restart when the process is ended.
-
-
-# 1. Create a Launch Agent
-# Create a .plist File:
-# Create a property list (.plist) file that describes your script and how it should be run. Save it in ~/Library/LaunchAgents/ with a filename like com.rocco.websocket-filewatcher.plist.
-# ~/Library/LaunchAgents/com.rocco.websocket-filewatcher.plist.
+# =============================================================================
+# OPERATIONS
+# =============================================================================
 #
-# xml
-# Copy code
-# <?xml version="1.0" encoding="UTF-8"?>
-# <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-# <plist version="1.0">
-# <dict>
-#     <key>Label</key>
-#     <string>com.rocco.websocket-filewatcher</string>
+# Requires: NOTE_WATCH_API_KEY env var (an ApiKey#key value for the user).
+# Gems: websocket-client-simple, rest-client, pry-rails.
+#
+# ---- Start (foreground, for debugging the first sync) --------------------
+#   ruby ~/code/games/websocket/note_watcher.rb
+#
+# ---- Start (background, ad-hoc) ------------------------------------------
+#   nohup ruby ~/code/games/websocket/note_watcher.rb \
+#     >> ~/code/games/websocket/log.log \
+#     2>> ~/code/games/websocket/err.log &
+#
+# ---- Check running -------------------------------------------------------
+#   ps aux | grep note_watcher | grep -v grep
+#   tail -f ~/code/games/websocket/log.log
+#
+# ---- Stop / restart ------------------------------------------------------
+#   kill $(ps aux | grep note_watcher -i | grep -v grep | awk '{print $2}')
+#   # (LaunchAgent will auto-restart it; if running ad-hoc, restart manually.)
+#
+# ---- Install as a LaunchAgent (auto-start at login) ----------------------
+#   # Uses an UNQUOTED heredoc so ${NOTE_WATCH_API_KEY} interpolates from the
+#   # current shell. The preflight prints a loud, colored error and short-circuits
+#   # the `&&` chain BEFORE `cat` opens the target — so a missing env var can never
+#   # silently write an empty <string></string> into the plist. The inline `:?`
+#   # inside the heredoc is a belt-and-suspenders backup that also aborts `cat`
+#   # if the var somehow becomes unset between the check and the write.
+#   { [ -n "$NOTE_WATCH_API_KEY" ] || { printf '\e[1;31m✗ NOTE_WATCH_API_KEY is not set — run `source ~/.zshenv` (or open a new terminal) first.\e[0m\n' >&2; false; }; } && \
+#   cat > ~/Library/LaunchAgents/com.zoro.note-watcher.plist <<PLIST
+#   <?xml version="1.0" encoding="UTF-8"?>
+#   <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+#   <plist version="1.0">
+#   <dict>
+#     <key>Label</key><string>com.zoro.note-watcher</string>
 #     <key>ProgramArguments</key>
 #     <array>
-#         <string>/Users/zoro/code/games/websocket/note_watcher.rb</string>
+#       <string>/Users/zoro/.rbenv/shims/ruby</string>
+#       <string>/Users/zoro/code/games/websocket/note_watcher.rb</string>
 #     </array>
-#     <key>RunAtLoad</key>
-#     <true/>
-#     <key>KeepAlive</key>
-#     <true/>
-#     <key>StandardOutPath</key>
-#     <string>/Users/zoro/code/games/websocket/log.log</string>
-#     <key>StandardErrorPath</key>
-#     <string>/Users/zoro/code/games/websocket/err.log</string>
-# </dict>
-# </plist>
-# Make sure to replace /path/to/your/ruby, /path/to/your/script.rb, /path/to/your/log/output.log, and /path/to/your/log/error.log with the actual paths. The RunAtLoad key makes sure the script starts at login, and KeepAlive ensures it's restarted if it exits.
+#     <key>EnvironmentVariables</key>
+#     <dict>
+#       <key>NOTE_WATCH_API_KEY</key><string>${NOTE_WATCH_API_KEY:?NOTE_WATCH_API_KEY not set in current shell}</string>
+#       <key>PATH</key><string>/Users/zoro/.rbenv/shims:/usr/local/bin:/usr/bin:/bin</string>
+#     </dict>
+#     <key>RunAtLoad</key><true/>
+#     <key>KeepAlive</key><true/>
+#     <key>StandardOutPath</key><string>/Users/zoro/code/games/websocket/log.log</string>
+#     <key>StandardErrorPath</key><string>/Users/zoro/code/games/websocket/err.log</string>
+#   </dict>
+#   </plist>
+#   PLIST
+#   launchctl load ~/Library/LaunchAgents/com.zoro.note-watcher.plist
 #
-# Load the Launch Agent:
-# Run the following command to load the launch agent:
+# ---- Reinstall / update the LaunchAgent ---------------------------------
+#   launchctl unload ~/Library/LaunchAgents/com.zoro.note-watcher.plist
+#   # ...edit the plist...
+#   # nano ~/Library/LaunchAgents/com.zoro.note-watcher.plist
+#   launchctl load   ~/Library/LaunchAgents/com.zoro.note-watcher.plist
 #
-# bash
-# Copy code
-# sudo launchctl load ~/Library/LaunchAgents/com.rocco.websocket-filewatcher.plist
-# The script will now run at startup.
+# ---- Debug ---------------------------------------------------------------
+#   # Live tail of both streams:
+#   tail -f ~/code/games/websocket/log.log ~/code/games/websocket/err.log
+#   # Syntax-only check after edits:
+#   ruby -c ~/code/games/websocket/note_watcher.rb
+#   # Confirm gems are present:
+#   gem list websocket-client-simple rest-client
+#   # Reset stale logs (they're append-only):
+#   : > ~/code/games/websocket/log.log
+#   : > ~/code/games/websocket/err.log
 #
-# 2. Implement Restart Mechanism in Your Ruby Script
-# To ensure that your Ruby script stays running, you can implement a restart mechanism within the script itself. One way to do this is by wrapping the entire script's logic in a loop. If an exception occurs, the script will sleep for a specified duration and then restart. Add this loop to the outermost scope of your script:
-#
-# ruby
-# Copy code
-# loop do
-#   begin
-#     # Your existing script logic here
-#
-#   rescue StandardError => e
-#     puts "Error: #{e.message}"
-#     sleep 5 # wait before attempting to restart
-#   end
-# end
-# This loop will keep the script running indefinitely. If an error occurs, it will print the error message, sleep for 5 seconds (adjust as needed), and then restart.
-#
-# By combining the launch agent and the restart mechanism in your Ruby script, you should have a setup that starts your script at login and keeps it running continuously. Adjust the paths, sleep durations, and error handling according to your specific requirements.
+# ---- Notes on sync semantics ---------------------------------------------
+# * Compares by mtime only. Never re-pushes on echoes because #pull calls
+#   File.utime to force local mtime == server timestamp after a pull.
+# * WatchedDirectory#checkall waits until @pulled = true before pushing new
+#   local files, so a boot with an offline server won't spuriously POST
+#   everything as new pages.
+# * The file_mapping value can be either a numeric page id (single-file mode)
+#   or "/folder-name" (directory mode via glob).
