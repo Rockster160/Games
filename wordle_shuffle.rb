@@ -36,19 +36,64 @@ class Word
     @green.join
   end
 
-  def possibilities
-    5.times.map { |idx|
-      possibles_at_char(idx)
-    }.then { |matrix|
+  def expanded
+    # require("pry-rails").tap { binding.pry }
+    matrix.transpose.map(&:uniq).map { |row|
+      if row.length == 1
+        "\e[42m#{row.first} "
+      else
+        "\e[33m* \e[33m#{row.join}\e[0m - \e[31m#{(("A".."Z").to_a - row).join}"
+      end
+    }.join("\e[0m\n") + "\e[0m"
+    # 5.times.map { |idx|
+    #   char = possibles_at_char(idx)
+    #   if char.length == 1
+    #     "\e[42m#{char.first} "
+    #   elsif char.length < 15
+    #     "\e[33m* \e[33m#{char.join}"
+    #   else
+    #     "\e[33m* \e[31m#{(("A".."Z").to_a - char).join}"
+    #   end
+    # }.join("\e[0m\n") + "\e[0m"
+    # [].tap { |lines|
+    #   lines << @green.map { |c| c == "*" ? "\e[33m*" : "\e[42m#{c}" }.join("\e[0m")
+    # }.join("\e[0m\n") + "\e[0m"
+  end
+
+  def possibles
+    5.times.map { |idx| possibles_at_char(idx) }
+  end
+
+  def matrix
+    possibles.then { |mx|
       yellows = @yellow.flatten.uniq
-      x = matrix.dup
-      f = matrix.shift.product(*matrix)
+      x = mx.dup
+      f = mx.shift.product(*mx)
       # $done || ($done ||= true) && require("pry-rails").tap { binding.pry }
       f.select { |chars|
         # Either there are no yellows, or all the yellows are included in the chars
         yellows.none? || yellows.all? { |char| chars.include?(char) }
       }
-    }.map(&:join)
+    }
+  end
+
+  def possibilities
+    matrix.map(&:join).sort_by { |word|
+      word.split("").each_cons(2).map(&:join).sum { |str| Dictionary.frequency(str) }
+      # 5.times.sum { |n|
+      #   word.split("").each_cons(n+1).map(&:join).sum { |str| Dictionary.frequency(str) }
+      # }
+    }
+    # matrix.map(&:join).sort_by { |word|
+      # -(Dictionary.bigrams.index(word) || 0)
+    # }.sort_by { |word|
+    #   -(Dictionary.trigrams.index(word) || 0)
+    # }.sort_by { |word|
+    #   -(Dictionary.quadgrams.index(word) || 0)
+    # }.sort_by { |word|
+    #   -(Dictionary.quintgrams.index(word) || 0)
+    # }
+    # Sort by quint, quad, tri, bi, freq
   end
 
   def possibles_at_char(idx)
@@ -70,7 +115,11 @@ else
 end
 
 # float⬛⬛⬛⬛⬛ miner⬛🟨🟨🟨🟨 chest⬛⬛🟨⬛⬛ reign🟨🟨🟩⬛🟨
-puts word
+if ARGV.include?("-d")
+  puts word.expanded
+else
+  puts word
+end
 if ARGV.include?("-c")
   print "\e[33m"
   puts word.possibilities

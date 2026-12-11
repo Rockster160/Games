@@ -54,8 +54,8 @@ class DataManager
       formatted_data = data
       failed = false
       [
-        "https://ardesian.com/jil/trigger/local_data",
-        "http://localhost:3141/jil/trigger/local_data",
+        "https://ardesian.com/arcana/invoke/local_data",
+        "http://localhost:3141/arcana/invoke/local_data",
       ].each do |url|
         next if formatted_data.nil? || formatted_data.length == 0
 
